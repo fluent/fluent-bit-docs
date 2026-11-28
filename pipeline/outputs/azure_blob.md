@@ -23,7 +23,7 @@ Fluent Bit exposes the following configuration properties.
 | Key                                    | Description                                                                                                                                                                                                                                                                            | Default                       |
 | :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------- |
 | `account_name`                         | Azure Storage account name.                                                                                                                                                                                                                                                            | _none_                        |
-| `append_rollover`                      | When `blob_type` is `appendblob`, continue on a new blob named `<name>.<n>` after a blob reaches the 50,000 block limit, instead of failing. See [Append blob limits](#append-blob-limits).                                                                                            | `false`                       |
+| `append_rollover`                      | When `blob_type` is `appendblob`, continue on a new blob named `<name>.rollover-<n>` after a blob reaches the 50,000 block limit, instead of failing. See [Append blob limits](#append-blob-limits).                                                                                            | `false`                       |
 | `auth_type`                            | Specify the type to authenticate against the service. Supported values: `key`, `sas`.                                                                                                                                                                                                  | `key`                         |
 | `auto_create_container`                | If `container_name` doesn't exist in the remote service, enabling this option handles the exception and auto-creates the container.                                                                                                                                                    | `true`                        |
 | `azure_blob_buffer_key`                | Set the Azure Blob buffer key which needs to be specified when using multiple instances of Azure Blob output plugin and buffering is enabled.                                                                                                                                          | `key`                         |
@@ -66,7 +66,11 @@ Fluent Bit exposes the following configuration properties.
 
 Azure allows at most 50,000 blocks in an append blob, and each Fluent Bit flush appends one block. With the default `flush` of 1 second, a tag that logs continuously fills a blob in about 14 hours. After that, Azure answers `409 BlockCountExceedsLimit` and the data for that blob is dropped once the retries run out.
 
-Set `append_rollover` to `true` to avoid this. When a blob is full, Fluent Bit writes to `<name>.1`, then `<name>.2`, and so on. Fluent Bit remembers the current blob in memory. After a restart it tries the base name first and moves forward again on the first `409`. At most 16 blobs are tried per flush.
+Set `append_rollover` to `true` to avoid this. When a blob is full, Fluent Bit writes to `<name>.rollover-1`, then `<name>.rollover-2`, and so on. New blobs are created with a conditional request (`If-None-Match: *`), so two workers that roll over at the same time don't overwrite each other.
+
+Fluent Bit remembers the current blob in memory. After a restart it tries the base name first and moves forward again on each `409`. At most 128 blobs are tried per delivery attempt. If that isn't enough, the chunk is retried and the next attempt continues from where the previous one stopped.
+
+An existing blob named `<name>.rollover-<n>` is treated as part of the chain, so avoid tags that produce such names for other data.
 
 ### Path templating
 
