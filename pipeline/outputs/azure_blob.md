@@ -44,10 +44,13 @@ Fluent Bit exposes the following configuration properties.
 | `emulator_mode`                        | To send data to an Azure emulator service like [Azurite](https://github.com/Azure/Azurite), enable this option to format the requests in the expected format.                                                                                                                          | `false`                       |
 | `endpoint`                             | When using an emulator, this option lets you specify the absolute HTTP address of such service. For example, `http://127.0.0.1:10000`.                                                                                                                                                 | _none_                        |
 | `file_delivery_attempt_limit`          | Maximum number of delivery attempts for a file.                                                                                                                                                                                                                                        | `1`                           |
+| `format`                               | Output format of log records: `json_lines` (one JSON object per line) or `json_stream` (concatenated JSON objects). `json` isn't supported because arrays can't be appended to the same blob. Ignored when `log_key` is set.                                                           | `json_lines`                  |
 | `follow_symlinks`                      | Follow symbolic links when reading files from the [Blob](../inputs/blob.md) input. Set to `false` to reject paths with a symlink, a Windows reparse point, or `..`. A rejected part logs `cannot read file part <path>` and isn't retried until `upload_part_freshness_limit` expires. | `true`                        |
 | `io_timeout`                           | Network I/O timeout used when `buffering_enabled` is `true` and `net.io_timeout` isn't set. In v5.2 or later, an explicit `net.io_timeout`, including `0s`, takes precedence. Earlier versions always used `io_timeout` when buffering was enabled.                                    | `60s`                         |
 | `part_delivery_attempt_limit`          | Maximum number of delivery attempts for a file part.                                                                                                                                                                                                                                   | `1`                           |
 | `part_size`                            | Size of each part when uploading blob files.                                                                                                                                                                                                                                           | `25M`                         |
+| `json_date_format`                     | Format of the record timestamp: `iso8601`, `double`, `epoch` or `java_sql_timestamp`. Ignored when `log_key` is set.                                                                                                                                                                   | `iso8601`                     |
+| `log_key`                              | Optional. Write only the value of this key for each record, one value per line, instead of the whole record as JSON. Strings are written as they are, other types are encoded as JSON. Records without the key are skipped and a warning is logged. See [Raw output with log_key](#raw-output-with-log_key). | _none_                        |
 | `path`                                 | Optional. The path to store your blobs. If your blob name is `myblob`, specify subdirectories for storage using `path`. This option also supports [path templating](#path-templating). For example, setting `path` to `/logs/$TAG/%Y/%m/%d/$UUID` stores blobs under a dynamic prefix. | _none_                        |
 | `sas_token`                            | Specify the Azure Storage shared access signatures to authenticate against the service. This configuration property is mandatory when `auth_type` is `sas`.                                                                                                                            | _none_                        |
 | `scheduler_max_retries`                | Maximum number of retries for the scheduler send blob.                                                                                                                                                                                                                                 | `3`                           |
@@ -60,6 +63,23 @@ Fluent Bit exposes the following configuration properties.
 | `upload_parts_timeout`                 | Timeout for uploading parts of a blob file.                                                                                                                                                                                                                                            | `10M`                         |
 | `upload_timeout`                       | Optional. Specify a timeout for uploads. Fluent Bit will start ingesting buffer files which have been created more than `x` minutes and haven't reached `upload_file_size` limit yet.                                                                                                  | `30m`                         |
 | `workers`                              | The number of [workers](../../administration/multithreading.md#outputs) to perform flush operations for this output.                                                                                                                                                                   | `0`                           |
+
+### Raw output with log_key
+
+By default each record is written as a JSON object that contains the record and its timestamp. To store the plain log text, for example the `log` field of Kubernetes container logs, set `log_key`:
+
+```yaml
+pipeline:
+  outputs:
+    - name: azure_blob
+      match: kube.*
+      account_name: my-account
+      shared_key: YOUR_SHARED_KEY
+      container_name: logs
+      log_key: log
+```
+
+With `log_key` set, `format`, `json_date_format` and `date_key` don't apply because no JSON object is written. Fluent Bit still validates `format` and `json_date_format` at startup, so an invalid value stops it from starting, but a valid value has no effect. Records that don't have the key are skipped and a warning is logged. If no record in a chunk has the key, Fluent Bit drops the chunk and doesn't send anything to Azure.
 
 ### Path templating
 
