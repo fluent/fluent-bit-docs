@@ -89,9 +89,9 @@ For input plugins that use filesystem buffering, you can configure the `storage.
 
 If `storage.pause_on_chunks_overlimit` is set to `off` for an input plugin, the input plugin will stop buffering data to memory but continue buffering data to the filesystem.
 
-If `storage.pause_on_chunks_overlimit` is set to `on` for an input plugin, Fluent Bit pauses ingestion for that input when the `up` chunk count reaches `storage.max_chunks_up`.
+If `storage.pause_on_chunks_overlimit` is set to `on` for an input plugin, Fluent Bit checks the global `up` chunk count after appending data from that input. If the count is at or above `storage.max_chunks_up`, Fluent Bit pauses that input.
 
-While waiting for a retry, a chunk can move from `up` to `down`, and the input can remain paused even after that count falls below the limit. Fluent Bit checks whether ingestion can resume when it releases a delivery task, for example after a successful retry.
+While waiting for a retry, a chunk can move from `up` to `down`, and the input can remain paused even after the global count falls below the limit. When Fluent Bit releases a delivery task, for example after a successful retry, it rechecks the limit for that task's source input.
 
 ### Set `storage.total_limit_size` for output plugins
 
