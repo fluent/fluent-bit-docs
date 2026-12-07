@@ -325,7 +325,7 @@ Output plugins that support outgoing `OAuth 2.0` authentication can expose the f
 | `oauth2.connect_timeout` | Connect timeout for token requests. | `0s` |
 | `oauth2.user_agent` | Optional `User-Agent` header to include on `OAuth 2.0` token requests. | _none_ |
 
-Token responses can be up to 64 KiB, including HTTP headers and body. Some authorization servers return large tokens, for example when the token embeds `authorization_details`.
+Fluent Bit reads the token response, including HTTP headers and body, into a buffer of up to 64 KiB. Some authorization servers return large tokens, for example when the token embeds `authorization_details`.
 
 The following example requests a token scoped by `authorization_details` that are read from a file:
 
