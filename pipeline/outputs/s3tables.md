@@ -185,7 +185,7 @@ The plugin doesn't retry other errors, including `400` validation errors, becaus
 
 Delivery is at-least-once only while Fluent Bit keeps retrying a chunk. The default `Retry_Limit` is `1`. After the retries run out, Fluent Bit discards the chunk, or moves it to the [Dead Letter Queue](../../administration/dead-letter-queue.md) if you enable it, so its records aren't written. To keep records through an outage, set `Retry_Limit` to cover the expected outage duration or enable the Dead Letter Queue.
 
-If Fluent Bit splits a chunk into several requests and a later request has a retryable failure, Fluent Bit retries the whole chunk, and rows from the earlier requests can be written more than once. Include a unique key in your records and remove duplicates when you query the table.
+If Fluent Bit splits a chunk into several requests and a later request has a retryable failure, Fluent Bit retries the whole chunk, and rows from the earlier requests can be written more than once. The rows of an earlier request stay in the table even when the chunk later runs out of retries and is discarded or moved to the Dead Letter Queue, and replaying that chunk from the Dead Letter Queue writes those rows again. Include a unique key in your records and remove duplicates when you query the table.
 
 ## Networking
 
@@ -195,7 +195,15 @@ If Fluent Bit splits a chunk into several requests and a later request has a ret
 
 S3 Tables buffers rows before it commits them to the table, so rows might not be visible to queries immediately. To check the state of the write channel for a table, use the `GetChannel` API. See [Monitoring PutRows](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-putrows-monitoring.html) in the AWS documentation.
 
-If you need to change the table schema, pause the producers, wait for buffered rows to commit, and change the schema. S3 Tables recognizes the new schema within a few seconds, and it can validate requests against the old schema during that time. Wait a few seconds after the change, and then resume Fluent Bit. A request that uses a changed column before then can fail with a `400` error, and the plugin doesn't retry it.
+To change the table schema, follow these steps in order:
+
+1. Pause the applications that produce the records, and stop the writes to Fluent Bit.
+1. Wait until Fluent Bit has sent all pending chunks. A chunk that is waiting for a retry still has the old schema, and if it is retried after the change it can fail with a `400` error that the plugin doesn't retry, so Fluent Bit discards it.
+1. Wait for S3 Tables to commit the buffered rows.
+1. Change the table schema.
+1. Wait a few seconds. S3 Tables recognizes the new schema within a few seconds, and it can validate requests against the old schema during that time.
+1. Update the producers and any filters or processors that rename or add record keys, so that the record keys match the new column names. A record that has a key that isn't a column fails with a `400` error.
+1. Resume the producers and Fluent Bit.
 
 ### Worker support
 
