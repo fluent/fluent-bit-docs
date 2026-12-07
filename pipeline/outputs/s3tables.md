@@ -174,9 +174,18 @@ S3 Tables accepts or rejects a request as a whole. A request that has a validati
 
 ## Retries and delivery guarantees
 
-The plugin retries a chunk using the Fluent Bit retry mechanism when S3 Tables returns HTTP status `409`, `429`, `500`, or `503`, or when the request fails before a response is received. The plugin doesn't retry other errors, including `400` validation errors, because retrying can't fix them.
+The plugin retries a chunk using the [Fluent Bit retry mechanism](../../administration/scheduling-and-retries.md) in the following cases:
 
-Delivery is at-least-once. If Fluent Bit splits a chunk into several requests and a later request fails, Fluent Bit retries the whole chunk, and rows from the earlier requests can be written more than once. Include a unique key in your records and remove duplicates when you query the table.
+- S3 Tables returns HTTP status `408`, `409`, `429`, `500`, `502`, `503`, or `504`.
+- S3 Tables returns an authentication error, such as an expired token. Fluent Bit refreshes the credentials and signs the retried request with them.
+- The `200` response reports an `acceptedRows` value lower than the number of rows sent.
+- The request fails before a response is received.
+
+The plugin doesn't retry other errors, including `400` validation errors, because retrying can't fix them.
+
+Delivery is at-least-once only while Fluent Bit keeps retrying a chunk. The default `Retry_Limit` is `1`. After the retries run out, Fluent Bit discards the chunk, or moves it to the [Dead Letter Queue](../../administration/dead-letter-queue.md) if you enable it, so its records aren't written. To keep records through an outage, set `Retry_Limit` to cover the expected outage duration or enable the Dead Letter Queue.
+
+If Fluent Bit splits a chunk into several requests and a later request has a retryable failure, Fluent Bit retries the whole chunk, and rows from the earlier requests can be written more than once. Include a unique key in your records and remove duplicates when you query the table.
 
 ## Networking
 
@@ -186,7 +195,7 @@ Delivery is at-least-once. If Fluent Bit splits a chunk into several requests an
 
 S3 Tables buffers rows before it commits them to the table, so rows might not be visible to queries immediately. To check the state of the write channel for a table, use the `GetChannel` API. See [Monitoring PutRows](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-putrows-monitoring.html) in the AWS documentation.
 
-If you need to change the table schema, pause the producers, wait for buffered rows to commit, change the schema, and then resume Fluent Bit.
+If you need to change the table schema, pause the producers, wait for buffered rows to commit, and change the schema. S3 Tables recognizes the new schema within a few seconds, and it can validate requests against the old schema during that time. Wait a few seconds after the change, and then resume Fluent Bit. A request that uses a changed column before then can fail with a `400` error, and the plugin doesn't retry it.
 
 ### Worker support
 
