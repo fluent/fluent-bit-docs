@@ -198,12 +198,14 @@ S3 Tables buffers rows before it commits them to the table, so rows might not be
 To change the table schema, follow these steps in order:
 
 1. Pause the applications that produce the records, and stop the writes to Fluent Bit.
+1. Wait until every input has read all the data that was written before the previous step, or stop the input. For example, a [Tail](../inputs/tail.md) input reads existing files at its own pace, so check that it has reached the end of each monitored file. An input that still has unread data emits those records after the schema change, with the old keys.
+1. Wait for filters that hold records to flush them. For the [multiline](../filters/multiline-stacktrace.md) filter, wait at least the `flush_ms` value, which defaults to `2000` milliseconds.
 1. Wait until Fluent Bit has sent all pending chunks. A chunk that is waiting for a retry still has the old schema, and if it is retried after the change it can fail with a `400` error that the plugin doesn't retry, so Fluent Bit discards it.
 1. Wait for S3 Tables to commit the buffered rows.
 1. Change the table schema.
 1. Wait a few seconds. S3 Tables recognizes the new schema within a few seconds, and it can validate requests against the old schema during that time.
 1. Update the producers and any filters or processors that rename or add record keys, so that the record keys match the new column names. A record that has a key that isn't a column fails with a `400` error.
-1. Resume the producers and Fluent Bit.
+1. Resume the producers and any input that you stopped.
 
 ### Worker support
 
