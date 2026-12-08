@@ -25,7 +25,7 @@ The plugin supports the following configuration parameters:
 | `docker_mode_flush` | Wait period time in seconds to flush queued unfinished split lines. | `4` |
 | `docker_mode_parser` | Specify an optional parser for the first line of the Docker multiline mode. The parser name must be registered in the `parsers.conf` file. | _none_ |
 | `event_batch_size` | Set the maximum number of bytes to process per iteration for files monitored in event mode (files promoted from static to event-based monitoring). This prevents a single input plugin from consuming too many resources when large amounts of data is available. | `50M` |
-| `exclude_path` | Set one or multiple shell patterns separated by commas to exclude files matching certain criteria. For example, `exclude_path *.gz,*.zip`. | _none_ |
+| `exclude_path` | Set one or multiple shell patterns separated by commas to exclude files matching certain criteria. For example, `exclude_path *.gz,*.zip`. See [Path patterns](#path-patterns). | _none_ |
 | `exit_on_eof` | When reading a file, exit as soon as it reaches the end of the file. Used for bulk load and tests. | `false` |
 | `file_cache_advise` | Set the `posix_fadvise` in `POSIX_FADV_DONTNEED` mode. This reduces the usage of the kernel file cache. This option is ignored if not running on Linux. | `true` |
 | `follow_symlinks` | Follow symbolic links when accessing files. Set to `false` to reject file paths that contain a symbolic link or a Windows reparse point in any component. See [Symbolic links](#symbolic-links). | `true` |
@@ -37,7 +37,7 @@ The plugin supports the following configuration parameters:
 | `mem_buf_limit` | Set a memory limit that the Tail plugin can use when appending data to the engine. If the limit is reached, it will be paused. When the data is flushed, it resumes. | _none_ |
 | `offset_key` | If enabled, Fluent Bit appends the offset of the current monitored file as part of the record. The value assigned becomes the key in the map. | _none_ |
 | `parser` | Specify the name of a parser to interpret the entry as a structured message. | _none_ |
-| `path` | Pattern specifying a specific log file or multiple ones through the use of common wildcards. Allows multiple patterns separated by commas. | _none_ |
+| `path` | Pattern specifying a specific log file or multiple ones through the use of common wildcards. Allows multiple patterns separated by commas. See [Path patterns](#path-patterns). | _none_ |
 | `path_key` | If enabled, it appends the name of the monitored file as part of the record. The value assigned becomes the key in the map. | _none_ |
 | `progress_check_interval` | Set the interval for checking file progress. This is an advanced option for fine-tuning file monitoring behavior. | `2s` |
 | `progress_check_interval_nsec` | Set the nanosecond component of the progress check interval. This is an advanced option used in conjunction with `progress_check_interval` for sub-second precision. | `0` |
@@ -507,6 +507,27 @@ While file rotation is handled, there are risks of potential log loss when using
 - Final note: the `Path` patterns can't match the rotated files. Otherwise, the rotated file would be read again and lead to duplicate records.
 
 {% endhint %}
+
+## Path patterns
+
+The wildcards that `path` and `exclude_path` support depend on the operating system. Fluent Bit scans each `path` pattern again every `refresh_interval`, so it picks up files that are created later.
+
+On Linux and macOS:
+
+- `path` supports `*`, `?`, and `[...]` in any part of the path, including directory names, such as `/var/log/*/app-*.log`. Wildcard matching is case-sensitive.
+- Wildcards don't match names that start with `.`. Write the `.` explicitly, such as `/var/log/.*.log`.
+- A leading `~` expands to the home directory of the user running Fluent Bit, and `~user` expands to that user's home directory.
+- `path` doesn't support `{a,b}` alternatives or recursive matching. `**` works like `*` and matches within one directory level only.
+- If Fluent Bit can't read a directory that a pattern needs, such as a subdirectory without read permission, it logs `read error, check permissions: <path>` and matches no files for the whole pattern until the next scan. On Linux, a missing directory in the part of the path before the first wildcard has the same effect.
+- `exclude_path` patterns are matched against each file's path as `path` produced it, after `~` expansion, not only the filename. `*`, `?`, and `[...]` also match `/`, and a leading `.`. For example, `*.gz` excludes files ending in `.gz` in any directory, and `*/app-debug.log` excludes that file in any directory. `exclude_path` doesn't expand `~`.
+
+On Windows:
+
+- Only `*` makes `path` a pattern, and it can appear in directory names, such as `C:\logs\*\app-*.log`. `?` works only in a part of the path that also contains `*`. `[...]` isn't supported, and `~` isn't expanded. Matching isn't case-sensitive.
+- `path` can use either `\` or `/` as the separator, including in patterns, such as `C:/logs/*.log`. Paths that start with `\\?\` must use `\`.
+- Directories that can't be read are skipped without a log message, and the rest of the pattern is still scanned.
+- `exclude_path` patterns are matched against both the full path and the filename, and matching isn't case-sensitive.
+- Both `path` and `exclude_path` are interpreted according to `windows.path_encoding`. See [Windows path encoding](#windows-path-encoding).
 
 ## Symbolic links
 
