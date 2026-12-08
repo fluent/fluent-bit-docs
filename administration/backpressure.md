@@ -89,9 +89,11 @@ For input plugins that use filesystem buffering, you can configure the `storage.
 
 If `storage.pause_on_chunks_overlimit` is set to `off` for an input plugin, the input plugin will stop buffering data to memory but continue buffering data to the filesystem.
 
-If `storage.pause_on_chunks_overlimit` is set to `on` for an input plugin, Fluent Bit checks the global `up` chunk count after appending data from that input. If the count is at or above `storage.max_chunks_up`, Fluent Bit pauses that input.
+If `storage.pause_on_chunks_overlimit` is set to `on` for an input plugin, Fluent Bit checks the global count of `up` filesystem chunks after it appends data from that input. If the count is greater than or equal to `storage.max_chunks_up`, Fluent Bit pauses that input, which then stops accepting new data. Each input is checked only when data from that input is appended, so reaching the limit doesn't pause other inputs at the same time.
 
-While waiting for a retry, a chunk can move from `up` to `down`, and the input can remain paused even after the global count falls below the limit. When Fluent Bit releases a delivery task, for example after a successful retry, it rechecks the limit for that task's source input.
+Fluent Bit checks whether a paused input can resume only when one of that input's own delivery tasks is released, for example after a successful delivery or when its retries run out. It also checks when `storage.total_limit_size` drops chunks from that input. Other changes to the global count don't resume it, such as a chunk moving from `up` to `down` while it waits for a retry, or chunks from other inputs being flushed. The check doesn't run periodically, so an input can stay paused after the global count drops under the limit.
+
+For example, with `Retry_Limit` set to `no_limits` and a destination that's unavailable, no task is released, so the input stays paused for the whole outage. To keep ingesting data during long outages, set a finite `Retry_Limit`, which drops data when retries run out, or set `storage.pause_on_chunks_overlimit` to `off`. Raising `storage.max_chunks_up` only delays the pause. See [Scheduling and retries](scheduling-and-retries.md).
 
 ### Set `storage.total_limit_size` for output plugins
 
