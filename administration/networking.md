@@ -62,6 +62,36 @@ On Linux, the effective backlog value might be capped by the kernel parameter `n
 
 {% endhint %}
 
+### Incoming connection limits
+
+Input plugins that accept stream connections limit how many connections each listener keeps open. This includes [Forward](../pipeline/inputs/forward.md), [TCP](../pipeline/inputs/tcp.md), [Syslog](../pipeline/inputs/syslog.md) in `tcp` and `unix_tcp` modes, [MQTT](../pipeline/inputs/mqtt.md), and inputs that use the [shared HTTP listener](configuring-fluent-bit/yaml/pipeline-section.md#shared-http-listener-settings-for-inputs), such as [HTTP](../pipeline/inputs/http.md) and [OpenTelemetry](../pipeline/inputs/opentelemetry.md). UDP listeners and the `unix_socket` input aren't limited.
+
+Set the limit with `net.max_connections` in the input plugin section. The default is `64`, and `0` turns off the limit. If the input uses more than one listener worker, through `workers` or `http_server.workers`, each worker has its own limit. The `http_server.max_connections` setting is a separate limit, counted across all workers, and doesn't raise this one.
+
+When a listener already has `net.max_connections` connections, Fluent Bit accepts each new connection and closes it immediately, without logging anything. The client sees the connection close. Size the limit for the peak number of concurrent connections, not the number of clients. For example, a Fluent Bit sender's `forward` output can keep at least one connection open for each of its workers, which is `2` by default, and more when flushes overlap. A Forward aggregator can then reach the default limit with 32 or fewer senders. To serve more connections, raise `net.max_connections`, or set it to `0` to remove the limit.
+
+Fluent Bit also closes idle connections to make room. This happens when more than half of the limit is in use and the connection idle timeout is longer than 60 seconds. Fluent Bit then closes the connection that has been idle the longest, if it has been idle for at least 60 seconds. It closes at most one connection on each periodic check and doesn't log it. Any read or write resets a connection's idle time.
+
+The idle timeout is `net.io_timeout`, which defaults to `600s` for inputs that accept connections, so Fluent Bit closes a connection that stays idle for 10 minutes. It logs an error such as `connection #<number> from tcp://<address>:<port> timed out after <seconds> seconds (IO timeout)`. Set `net.accept_timeout_log_error` to `false` to log this at the `debug` level instead. Clients that stay connected but can go more than 10 minutes without sending data, such as some Syslog or MQTT clients, need a longer `net.io_timeout`.
+
+Inputs that use the shared HTTP listener use `http_server.idle_timeout`, `10s` by default, unless you set `net.io_timeout` to a value greater than `0s` in the input plugin section. They log an idle connection timeout before the first request or between requests at the `debug` level. With the default idle timeout, these inputs close idle connections after 10 seconds, so Fluent Bit doesn't need to close them to make room. This changes if you set a timeout longer than 60 seconds.
+
+{% hint style="warning" %}
+If you turn off idle timeouts, idle connections are never closed. You turn them off by setting `net.io_timeout` to `0s`. For inputs that use the HTTP listener, you turn them off by setting `http_server.idle_timeout` to `0` and leaving `net.io_timeout` unset or `0s`. Idle clients can then hold every connection slot and keep new clients out until you raise `net.max_connections`. Restrict which clients can connect, for example with network rules or TLS client certificates.
+{% endhint %}
+
+Inputs that accept connections support these networking settings:
+
+| Property | Description | Default |
+| --- | --- | --- |
+| `net.accept_timeout` | Set maximum time allowed to establish an incoming connection. This time includes the TLS handshake. | `10s` |
+| `net.accept_timeout_log_error` | On a client accept or idle timeout, specify whether to log an error. When disabled, the timeout is logged as a debug message. | `true` |
+| `net.backlog` | Set the backlog size for listening sockets. | `128` |
+| `net.io_timeout` | Set maximum time a connection can stay idle. | `600s` |
+| `net.keepalive` | For inputs that use the shared HTTP listener, set to `false` to close each HTTP/1.x connection after its response. Other inputs ignore it. | `true` |
+| `net.max_connections` | Set maximum number of connections for each listener. `0` turns off the limit. | `64` |
+| `net.share_port` | Allow multiple plugins to bind to the same port. | `false` |
+
 ## Configuration options
 
 The following table describes the network configuration properties available and their usage in optimizing performance or adjusting configuration needs for plugins that rely on networking I/O:
@@ -85,6 +115,8 @@ The following table describes the network configuration properties available and
 | `net.tcp_keepalive_interval`    | Interval between TCP keepalive probes when no response is received on a `keepidle` probe.                          | `-1`    |
 | `net.tcp_keepalive_probes`      | Number of unacknowledged probes to consider a connection dead.                                                     | `-1`    |
 | `net.source_address`            | Specify network address to bind for data traffic.                                                                  | _none_  |
+
+These settings apply to plugins that open outgoing connections, such as outputs and inputs like Prometheus Scrape. For input plugins that accept connections, see [Incoming connection limits](#incoming-connection-limits).
 
 In v5.2 or later, `net.io_timeout` also limits how long each attempt to send data can block on unencrypted TCP connections that Fluent Bit uses in blocking mode. It isn't a strict inactivity limit for the whole write. An attempt that sends part of the data before the limit expires ends normally, and the attempt that sends the rest gets a new limit. As a result, a write can block for up to about twice `net.io_timeout` after it last made progress. When it expires, the write fails with a connection error. On Linux and macOS, Fluent Bit then closes the connection instead of returning it to the keepalive pool. Earlier versions didn't limit these writes, so a write to an unresponsive destination could block indefinitely. With the default value, `0s`, writes aren't limited.
 
