@@ -195,17 +195,13 @@ If Fluent Bit splits a chunk into several requests and a later request has a ret
 
 S3 Tables buffers rows before it commits them to the table, so rows might not be visible to queries immediately. To check the state of the write channel for a table, use the `GetChannel` API. See [Monitoring PutRows](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-putrows-monitoring.html) in the AWS documentation.
 
-To change the table schema, follow these steps in order:
+Fluent Bit can hold records in several places before it sends them, such as inputs, parsers, filters, and chunks waiting for a retry. A record that reaches S3 Tables with a key that isn't a column fails with a `400` error, which the plugin doesn't retry. To change the schema without losing records, order the change so that records created before and after it are valid against both the old and the new schema. You don't need to stop Fluent Bit or wait for it to drain.
 
-1. Pause the applications that produce the records, and stop the writes to Fluent Bit.
-1. Wait until every input has read all the data that was written before the previous step, or stop the input. For example, a [Tail](../inputs/tail.md) input reads existing files at its own pace, so check that it has reached the end of each monitored file. An input that still has unread data emits those records after the schema change, with the old keys.
-1. Wait for filters that hold records to flush them. For the [multiline](../filters/multiline-stacktrace.md) filter, wait at least the `flush_ms` value, which defaults to `2000` milliseconds.
-1. Wait until Fluent Bit has sent all pending chunks. A chunk that is waiting for a retry still has the old schema, and if it is retried after the change it can fail with a `400` error that the plugin doesn't retry, so Fluent Bit discards it.
-1. Wait for S3 Tables to commit the buffered rows.
-1. Change the table schema.
-1. Wait a few seconds. S3 Tables recognizes the new schema within a few seconds, and it can validate requests against the old schema during that time.
-1. Update the producers and any filters or processors that rename or add record keys, so that the record keys match the new column names. A record that has a key that isn't a column fails with a `400` error.
-1. Resume the producers and any input that you stopped.
+- **Add a column**: Add the column as an optional column, wait a few seconds for S3 Tables to recognize the new schema, and then update Fluent Bit to add the new key to the records. Records that don't have the key yet store `null` in the new column.
+- **Remove a column**: Update Fluent Bit to stop adding the key, and keep the column in the table. If you drop the column later, wait until no records with the old key can still be in the pipeline.
+- **Rename a column**: Add the new column, update Fluent Bit to use the new key, and keep or later drop the old column as described for removing a column.
+
+S3 Tables can validate requests against the old schema for a few seconds after a change. Don't send records that depend on the new schema during that time.
 
 ### Worker support
 
