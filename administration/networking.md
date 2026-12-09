@@ -72,7 +72,7 @@ When a listener already has `net.max_connections` connections, Fluent Bit accept
 
 Fluent Bit also closes idle connections to make room. This happens when more than half of the limit is in use and the connection idle timeout is longer than 60 seconds. Fluent Bit then closes the connection that has been idle the longest, if it has been idle for at least 60 seconds. It closes at most one connection on each periodic check and doesn't log it. Any read or write resets a connection's idle time.
 
-The idle timeout is `net.io_timeout`, which defaults to `600s` for inputs that accept connections, so Fluent Bit closes a connection that stays idle for 10 minutes. It logs an error such as `connection #<number> from tcp://<address>:<port> timed out after <seconds> seconds (IO timeout)`. Set `net.accept_timeout_log_error` to `false` to log this at the `debug` level instead. Clients that stay connected but can go more than 10 minutes without sending data, such as some Syslog or MQTT clients, need a longer `net.io_timeout`.
+For inputs that don't use the shared HTTP listener, the idle timeout is `net.io_timeout`, which defaults to `600s`, so Fluent Bit closes a connection that stays idle for 10 minutes. It logs an error such as `connection #<number> from tcp://<address>:<port> timed out after <seconds> seconds (IO timeout)`. Set `net.accept_timeout_log_error` to `false` to log this at the `debug` level instead. Clients that stay connected but can go more than 10 minutes without sending data, such as some Syslog or MQTT clients, need a longer `net.io_timeout`. A longer timeout doesn't stop Fluent Bit from closing idle connections to make room. When more than half of `net.max_connections` is in use, a client that's idle for 60 seconds can still be closed, so also set `net.max_connections` to at least twice the number of connections you expect.
 
 Inputs that use the shared HTTP listener use `http_server.idle_timeout`, `10s` by default, unless you set `net.io_timeout` to a value greater than `0s` in the input plugin section. They log an idle connection timeout before the first request or between requests at the `debug` level. With the default idle timeout, these inputs close idle connections after 10 seconds, so Fluent Bit doesn't need to close them to make room. This changes if you set a timeout longer than 60 seconds.
 
@@ -85,9 +85,9 @@ Inputs that accept connections support these networking settings:
 | Property | Description | Default |
 | --- | --- | --- |
 | `net.accept_timeout` | Set maximum time allowed to establish an incoming connection. This time includes the TLS handshake. | `10s` |
-| `net.accept_timeout_log_error` | On a client accept or idle timeout, specify whether to log an error. When disabled, the timeout is logged as a debug message. | `true` |
+| `net.accept_timeout_log_error` | On a client accept or idle timeout, specify whether to log an error. When disabled, the timeout is logged as a debug message. Inputs that use the shared HTTP listener log idle timeouts between requests at the `debug` level regardless. | `true` |
 | `net.backlog` | Set the backlog size for listening sockets. | `128` |
-| `net.io_timeout` | Set maximum time a connection can stay idle. | `600s` |
+| `net.io_timeout` | Set maximum time a connection can stay idle. For inputs that use the shared HTTP listener, `http_server.idle_timeout` (`10s` by default) applies unless this is set to a value greater than `0s`. | `600s` |
 | `net.keepalive` | For inputs that use the shared HTTP listener, set to `false` to close each HTTP/1.x connection after its response. Other inputs ignore it. | `true` |
 | `net.max_connections` | Set maximum number of connections for each listener. `0` turns off the limit. | `64` |
 | `net.share_port` | Allow multiple plugins to bind to the same port. | `false` |
