@@ -17,10 +17,10 @@ This plugin uses the following configuration parameters:
 | Key | Description | Default |
 | --- | ----------- | ------- |
 | `auto_retry_requests` | Immediately retry failed requests to AWS services once. This option doesn't affect the normal Fluent Bit retry mechanism with backoff. Instead, it enables an immediate retry with no delay for networking errors, which can help improve throughput when there are transient networking issues. | `true` |
-| `endpoint` | Custom endpoint for the S3 Tables data plane API. By default, Fluent Bit derives the endpoint from the account ID and Region in `table_arn`: `<account-id>.putrows.s3tables-data.<region>.api.aws`. | _none_ |
+| `endpoint` | Custom endpoint for the S3 Tables data plane API. By default, Fluent Bit builds the endpoint from the account ID in `table_arn` and the Region in the `region` parameter, not from the Region in the ARN: `<account-id>.putrows.s3tables-data.<region>.api.aws`. If you don't set `endpoint`, startup fails when the account ID field of `table_arn` isn't 12 digits. The value can be `host`, `host:port`, `https://host[:port]`, or an IPv6 address, optionally in brackets. The port defaults to `443`. A value that starts with `http://` or contains a path is rejected, because the connection always uses HTTPS. | _none_ |
 | `external_id` | External ID for the STS API. Use this option with `role_arn` if your role requires an external ID. | _none_ |
-| `max_payload_size` | Maximum size of the payload in a single `PutRows` request. Accepts size suffixes, for example `48M`. The maximum accepted value is `50M`, which is the API limit. Fluent Bit splits larger chunks into multiple requests. | `48M` |
-| `max_records_per_request` | Maximum number of rows in a single `PutRows` request. Accepts values from `1` to `500000`, which is the API limit. Fluent Bit splits larger chunks into multiple requests. | `500000` |
+| `max_payload_size` | Maximum size of the payload in a single `PutRows` request. The maximum is `52428800` bytes (50 MiB), which is the API limit. Size suffixes are decimal, so `48M` is 48,000,000 bytes. Fluent Bit splits larger chunks into multiple requests, and drops a chunk that contains a single record larger than this value. Fluent Bit allocates a buffer of this size for each flush, so memory use grows with this value and with the number of `workers`. | `48M` |
+| `max_records_per_request` | Maximum number of rows in a single `PutRows` request. Accepts values from `1` to `500000`. S3 Tables accepts at most 100,000 rows in a request, so set this to `100000` or less. Fluent Bit splits larger chunks into multiple requests. | `500000` |
 | `profile` | AWS profile name to use. | _none_ |
 | `region` | The AWS Region of the table. Required. | _none_ |
 | `role_arn` | ARN of an IAM role to assume, for example for cross-account access. | _none_ |
@@ -75,7 +75,7 @@ pipeline:
   Name       s3tables
   Match      *
   Region     us-east-1
-  Table_ARN  arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket/table/11111111-2222-3333-4444-555555555555
+  Table_Arn  arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket/table/11111111-2222-3333-4444-555555555555
 ```
 
 {% endtab %}
@@ -107,10 +107,13 @@ The plugin sends each Fluent Bit record as a JSON object, so the table schema mu
 
 - Keys must match column names exactly, including case.
 - A record that has a key that isn't a column in the table causes the request to fail.
-- A column that is optional and missing from a record is stored as `null`.
+- If a record doesn't have a key for an optional column, the column is stored as `null`. If the column has a write-default value, the default is stored instead of `null`.
+- A required column without a write-default must be in every record. A request that has a record without it fails with a `400` error that the plugin doesn't retry.
+- A key that contains a period (`.`) is a literal column name, not a path into a nested column.
+- A nested map in a record maps to a `struct` or `map` column, and an array maps to a `list` column.
 - A `timestamp` column requires a string without a time zone, for example `2026-01-15T13:45:30`. A `timestamptz` column requires a string that ends with `Z` or has an offset, for example `2026-01-15T13:45:30Z`.
 
-The plugin doesn't add a timestamp to records. If the table has a timestamp column, add it with the [Lua filter](../filters/lua.md) or a [processor](../processors/filters.md). The following example adds an `event_ts` column and removes keys that the table doesn't have.
+The plugin doesn't add a timestamp to records. If the table has a timestamp column, add it with the [Lua filter](../filters/lua.md) or a [processor](../processors/filters.md). The following example replaces each record with a new record that has only an `event_ts` key and a `message` key, which holds the value of `log`, the key that the `tail` input sets. All other keys are dropped, including keys that match columns in the table, so add any other columns that you need to the new record. The table needs an `event_ts` column of type `timestamp` (without a time zone) and a `message` column of type `string`.
 
 {% tabs %}
 {% tab title="fluent-bit.yaml" %}
@@ -160,7 +163,7 @@ pipeline:
   Name       s3tables
   Match      app
   Region     us-east-1
-  Table_ARN  arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket/table/11111111-2222-3333-4444-555555555555
+  Table_Arn  arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket/table/11111111-2222-3333-4444-555555555555
 ```
 
 {% endtab %}
@@ -168,44 +171,61 @@ pipeline:
 
 ## Request limits and batching
 
-A single `PutRows` request can contain up to 50 MiB of data and 500,000 rows. Fluent Bit uses `max_payload_size` and `max_records_per_request` to split a chunk into several requests that stay under these limits. The plugin includes a CRC32 checksum with every request.
+A single `PutRows` request can contain up to 50 MiB of data and 100,000 rows, and its rows can have at most 1,000 distinct partition values. See [S3 Tables quotas](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-regions-quotas.html) in the AWS documentation. Fluent Bit uses `max_payload_size` and `max_records_per_request` to split a chunk into several requests. The default `max_records_per_request` of `500000` is higher than the row limit, so set it to `100000` or less. Fluent Bit doesn't split requests by partition value. If the rows of one request can span more than 1,000 partition values, set `max_records_per_request` to `1000` or less, which increases the number of requests for each chunk. S3 Tables rejects a request that goes over these limits, and if the error isn't retried, Fluent Bit drops the chunk as described in the following paragraphs. The plugin includes a CRC32 checksum with every request.
 
 S3 Tables accepts or rejects a request as a whole. A request that has a validation error, such as an unknown column or a value that doesn't match the column type, is rejected with an HTTP `400` status and none of its rows are written.
+
+If a request fails with an error that the plugin doesn't retry, the plugin stops sending the chunk. Requests for the rest of the chunk aren't sent, rows from earlier requests for the same chunk are already in the table, and Fluent Bit discards the chunk immediately or moves it to the [Dead Letter Queue](../../administration/dead-letter-queue.md) if you enable it. A chunk is dropped in the same way when it contains a single record larger than `max_payload_size`, or a record that isn't a map.
 
 ## Retries and delivery guarantees
 
 The plugin retries a chunk using the [Fluent Bit retry mechanism](../../administration/scheduling-and-retries.md) in the following cases:
 
 - S3 Tables returns HTTP status `408`, `409`, `429`, `500`, `502`, `503`, or `504`.
-- S3 Tables returns an authentication error, such as an expired token. Fluent Bit refreshes the credentials and signs the retried request with them.
+- S3 Tables returns a `400` or `403` response that the AWS authentication error check matches. This includes expired or invalid credentials and also `AccessDenied`, so a missing IAM permission is retried too. Fluent Bit refreshes the credentials at most once every 60 seconds, and signs the retried request with them.
 - The `200` response reports an `acceptedRows` value lower than the number of rows sent.
 - The request fails before a response is received.
 
 The plugin doesn't retry other errors, including `400` validation errors, because retrying can't fix them.
 
-Delivery is at-least-once only while Fluent Bit keeps retrying a chunk. The default `Retry_Limit` is `1`. After the retries run out, Fluent Bit discards the chunk, or moves it to the [Dead Letter Queue](../../administration/dead-letter-queue.md) if you enable it, so its records aren't written. To keep records through an outage, set `Retry_Limit` to cover the expected outage duration or enable the Dead Letter Queue.
+Delivery is at-least-once only while Fluent Bit keeps retrying a chunk. The default `Retry_Limit` is `1`. After the retries run out, Fluent Bit discards the chunk, or moves it to the [Dead Letter Queue](../../administration/dead-letter-queue.md) if you enable it, so its records aren't written. A missing IAM permission is retried in this way until the retries run out. To keep records through an outage, set `Retry_Limit` to cover the expected outage duration or enable the Dead Letter Queue.
 
-If Fluent Bit splits a chunk into several requests and a later request has a retryable failure, Fluent Bit retries the whole chunk, and rows from the earlier requests can be written more than once. The rows of an earlier request stay in the table even when the chunk later runs out of retries and is discarded or moved to the Dead Letter Queue, and replaying that chunk from the Dead Letter Queue writes those rows again. Include a unique key in your records and remove duplicates when you query the table.
+Fluent Bit can write rows more than once in these cases:
+
+- A chunk is split into several requests and a later request has a retryable failure. Fluent Bit retries the whole chunk, so rows from the earlier requests are written again. Those rows also stay in the table when the chunk later runs out of retries, and replaying that chunk from the Dead Letter Queue writes them again.
+- A response is lost after S3 Tables accepted the request. This includes the immediate resend that `auto_retry_requests` does.
+- The `200` response reports an `acceptedRows` value lower than the number of rows sent, and Fluent Bit retries the whole chunk.
+
+Include a unique key in your records and remove duplicates when you query the table.
 
 ## Networking
 
 `PutRows` traffic reaches S3 Tables through the Amazon S3 gateway VPC endpoint. S3 Tables doesn't support interface VPC endpoints for `PutRows`. See [Access S3 Tables from a VPC](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-VPC.html) in the AWS documentation.
 
+The plugin always connects over HTTPS. Setting `tls` to `on` fails startup with a `does not support TLS` error, because the plugin manages its TLS settings itself. The `tls.verify`, `tls.verify_hostname`, `tls.ca_file`, `tls.ca_path`, `tls.crt_file`, `tls.key_file`, `tls.min_version`, and `tls.max_version` options apply to the `PutRows` connection. `tls.verify` affects only the `PutRows` connection. Connections to the STS API always verify the server certificate, and check the host name when `tls.verify_hostname` is `on`.
+
 ## Monitor and change the table schema
 
 S3 Tables buffers rows before it commits them to the table, so rows might not be visible to queries immediately. To check the state of the write channel for a table, use the `GetChannel` API. See [Monitoring PutRows](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-putrows-monitoring.html) in the AWS documentation.
 
-Fluent Bit can hold records in several places before it sends them, such as inputs, parsers, filters, and chunks waiting for a retry. A record that reaches S3 Tables with a key that isn't a column fails with a `400` error, which the plugin doesn't retry. To change the schema without losing records, order the change so that records created before and after it are valid against both the old and the new schema. You don't need to stop Fluent Bit or wait for it to drain.
+S3 Tables blocks schema changes while the table has rows that it accepted but hasn't committed yet. With continuous writes, a schema change can therefore be refused. To change the schema of a table that Fluent Bit writes to, follow these steps:
 
-- **Add a column**: Add the column as an optional column, wait a few seconds for S3 Tables to recognize the new schema, and then update Fluent Bit to add the new key to the records. Records that don't have the key yet store `null` in the new column.
-- **Remove a column**: Update Fluent Bit to stop adding the key, and keep the column in the table. If you drop the column later, wait until no records with the old key can still be in the pipeline.
-- **Rename a column**: Add the new column, update Fluent Bit to use the new key, and keep or later drop the old column as described for removing a column.
+1. Stop the applications that produce the records, and then stop Fluent Bit. While it stops, Fluent Bit keeps sending pending chunks for up to the `grace` period set in the `service` section, which is `5` seconds by default. Chunks that are still pending after that, such as chunks waiting for a retry, are lost if they're buffered only in memory. To keep them, use [filesystem buffering](../../pipeline/buffering.md#filesystem-buffering-hybrid), so Fluent Bit sends them after the restart, or increase `grace`.
+1. Wait until the buffered rows are committed. Call `GetChannel` and wait until `approximateNumberOfBufferedRows` is `0`. The value is weakly consistent. If `GetChannel` returns a `404` `NotFoundException` for the correct table ARN, `PutRows` hasn't written to the table yet, so no rows are buffered and you can continue.
+1. Change the table schema. If S3 Tables refuses the change because rows are still buffered, wait and retry it.
+1. Update the Fluent Bit configuration and the producers so that the record keys match the new schema.
+1. Wait a few seconds. S3 Tables recognizes the new schema within a few seconds, and it can validate requests against the old schema during that time.
+1. Start the producers and Fluent Bit again.
 
-S3 Tables can validate requests against the old schema for a few seconds after a change. Don't send records that depend on the new schema during that time.
+Fluent Bit can still hold records that were created with the old keys, for example in chunks that are waiting for a retry or stored on disk, and a record with a key that isn't a column fails with a `400` error that the plugin doesn't retry. To keep these records valid, change the schema in a compatible order:
 
-### Worker support
+- **Add a column**: Add the column as an optional column, or give it a write-default value. A required column without a write-default rejects every record that doesn't have the key. After the new schema is recognized, update Fluent Bit to add the key.
+- **Remove a column**: Make the column optional, or give it a write-default value, and wait for the new schema to be recognized. Then update Fluent Bit to stop adding the key. A required column without a write-default rejects every record that doesn't have the key, so records are lost if you stop sending the key first. Drop the column only after no record with the old key can still be in Fluent Bit.
+- **Rename a column**: Add the new column, update Fluent Bit to use the new key, and then handle the old column as described for removing a column. Rows that are already in the table keep their values in the old column, so copy the values to the new column before you drop the old one. Queries that use the new name don't return the earlier values until you do.
 
-The plugin supports [workers](../../administration/multithreading.md#outputs). Start without workers, evaluate throughput, and then add workers one at a time until you reach your target throughput.
+## Worker support
+
+The plugin supports [workers](../../administration/multithreading.md#outputs), and uses one worker by default. To increase throughput, add workers one at a time and evaluate throughput after each change. Each worker can hold a buffer of up to `max_payload_size` bytes while it sends a chunk.
 
 {% tabs %}
 {% tab title="fluent-bit.yaml" %}
@@ -228,7 +248,7 @@ pipeline:
   Name       s3tables
   Match      *
   Region     us-east-1
-  Table_ARN  arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket/table/11111111-2222-3333-4444-555555555555
+  Table_Arn  arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket/table/11111111-2222-3333-4444-555555555555
   Workers    2
 ```
 
