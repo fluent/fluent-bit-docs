@@ -312,8 +312,8 @@ Output plugins that support outgoing `OAuth 2.0` authentication can expose the f
 | `oauth2.scope` | Optional scope parameter. | _none_ |
 | `oauth2.audience` | Optional audience parameter. | _none_ |
 | `oauth2.resource` | Optional resource parameter. | _none_ |
-| `oauth2.authorization_details` | Optional JSON string sent as the `authorization_details` parameter ([RFC 9396](https://www.rfc-editor.org/rfc/rfc9396)). Can't be used with `oauth2.authorization_details_file`. | _none_ |
-| `oauth2.authorization_details_file` | Path to a file that contains the `authorization_details` JSON. Read once at startup, trimmed, and reused for every token refresh. Can't be used with `oauth2.authorization_details`. | _none_ |
+| `oauth2.authorization_details` | Optional JSON string sent as the `authorization_details` parameter ([RFC 9396](https://www.rfc-editor.org/rfc/rfc9396)) in `OAuth 2.0` token requests. Fluent Bit doesn't validate the JSON. Can't be used with `oauth2.authorization_details_file`: if both are set, the output fails to start. | _none_ |
+| `oauth2.authorization_details_file` | Path to a file that contains the `authorization_details` JSON. Fluent Bit reads the file once at startup, trims leading and trailing whitespace, and reuses the value for every token refresh. Fluent Bit doesn't validate the JSON. The output fails to start if the file can't be read or is empty. Can't be used with `oauth2.authorization_details`: if both are set, the output fails to start. | _none_ |
 | `oauth2.auth_method` | Client authentication method. Supported values: `basic`, `post`, `private_key_jwt`. | `basic` |
 | `oauth2.jwt_key_file` | PEM private key file used with `private_key_jwt`. | _none_ |
 | `oauth2.jwt_cert_file` | Certificate file used to derive the `kid` or `x5t` header value for `private_key_jwt`. | _none_ |
