@@ -55,6 +55,7 @@ The plugin supports the following configuration parameters:
 | `mode` | Mode can be `parser` for regular expression concatenation, or `partial_message` to concatenate split Docker logs. |
 | `multiline.key_content` | Key name that holds the content to process. A multiline parser definition can specify the `key_content` This option allows for overwriting that value for the purpose of the filter. |
 | `multiline.parser` | Specify one or multiple [Multiline Parser definitions](../../pipeline/parsers/multiline-parsing.md) to apply to the content. You can specify multiple multiline parsers to detect different formats by separating them with a comma. |
+| `partial_message.max_pending` | In `partial_message` mode, the maximum number of partial messages that can wait for their remaining fragments at the same time. While this number is reached, fragments of other messages aren't buffered and continue through the pipeline as they arrived. Set to `0` to disable the limit. Default: `1024`. |
 
 ## Configuration example
 
@@ -361,3 +362,47 @@ pipeline:
 
 The two options for `mode` are mutually exclusive in the filter. If you set the
 `mode` to `partial_message` then the `multiline.parser` option isn't allowed.
+
+### Partial message limits
+
+In `partial_message` mode the filter keeps the fragments of each message in memory until the fragment with `partial_last` set to `true` arrives, or until no fragment arrives for the time set in `flush_ms`. Two limits bound that memory:
+
+- **Size of one message**: the content buffered for a message follows the service option [`multiline_buffer_limit`](../../administration/configuring-fluent-bit/yaml/service-section.md), which defaults to `2MB`. When a fragment doesn't fit, the filter emits the content buffered so far with the `multiline_truncated: true` metadata key and starts a new buffer with that fragment. A message larger than the limit is delivered as several records and no content is dropped. A value of `0` disables this limit.
+- **Number of pending messages**: `partial_message.max_pending` sets how many messages can wait for fragments at the same time. While that number is reached, the fragments of other messages aren't concatenated. They continue through the pipeline unchanged, including their `partial_message`, `partial_id`, `partial_ordinal`, and `partial_last` keys.
+
+The following example raises both limits:
+
+{% tabs %}
+{% tab title="fluent-bit.yaml" %}
+
+```yaml
+service:
+  multiline_buffer_limit: 8MB
+
+pipeline:
+
+  filters:
+    - name: multiline
+      match: '*'
+      multiline.key_content: log
+      mode: partial_message
+      partial_message.max_pending: 4096
+```
+
+{% endtab %}
+{% tab title="fluent-bit.conf" %}
+
+```text
+[SERVICE]
+  multiline_buffer_limit 8MB
+
+[FILTER]
+  Name                        multiline
+  Match                       *
+  multiline.key_content       log
+  Mode                        partial_message
+  partial_message.max_pending 4096
+```
+
+{% endtab %}
+{% endtabs %}
