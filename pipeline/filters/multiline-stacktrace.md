@@ -365,9 +365,9 @@ The two options for `mode` are mutually exclusive in the filter. If you set the
 
 ### Partial message limits
 
-In `partial_message` mode the filter keeps the fragments of each message in memory until the fragment with `partial_last` set to `true` arrives, or until no fragment arrives for the time set in `flush_ms`. Two limits bound that memory:
+In `partial_message` mode the filter keeps the fragments of each message in memory until the fragment with `partial_last` set to `true` arrives, or until no fragment arrives for the time set in `flush_ms`. Two limits control that memory:
 
-- **Size of one message**: the content buffered for a message follows the service option [`multiline_buffer_limit`](../../administration/configuring-fluent-bit/yaml/service-section.md), which defaults to `2MB`. When a fragment doesn't fit, the filter emits the content buffered so far with the `multiline_truncated: true` metadata key and starts a new buffer with that fragment. A message larger than the limit is delivered as several records and no content is dropped. A value of `0` disables this limit.
+- **Size of one message**: the content buffered for a message follows the service option [`multiline_buffer_limit`](../../administration/configuring-fluent-bit/yaml/service-section.md), which defaults to `2MB`. When a fragment doesn't fit, the filter emits the content buffered so far with the `multiline_truncated: true` metadata key and starts a new buffer with that fragment. A message larger than the limit is delivered as several records, split between fragments, and no content is dropped. Fragments are never split, so a single fragment that's larger than the limit is buffered whole and delivered as its own record, and a message can then use more memory than the limit. A value of `0` disables this limit.
 - **Number of pending messages**: `partial_message.max_pending` sets how many messages can wait for fragments at the same time. While that number is reached, the fragments of other messages aren't concatenated. They continue through the pipeline unchanged, including their `partial_message`, `partial_id`, `partial_ordinal`, and `partial_last` keys.
 
 The following example raises both limits:
