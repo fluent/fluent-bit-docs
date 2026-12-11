@@ -171,11 +171,11 @@ plugin-specific behavior.
 | `http_server.max_decoded_body_size` | Set the maximum size of a request body after automatic decompression, independently of `http_server.buffer_max_size`. `0` selects `100M`, for every input. Introduced in v5.2. When this key isn't set, the `opentelemetry` input uses a different default; see [Request body decompression](#request-body-decompression). | `100M` |
 | `http_server.buffer_chunk_size` | Set the allocation chunk size used for the HTTP request buffer. | `512K` |
 | `http_server.http1_max_header_size` | Set the maximum size of an HTTP/1 request line and headers, including the line-ending characters. Uses binary units: `K`, `KB`, and `KiB` all mean 1,024 bytes, and `M`/`G` scale the same way. `0` selects the default. The `http_server.buffer_max_size` limit still applies. Supported in v5.2 or later. See [Request header limits](#request-header-limits). | `32KiB` |
-| `http_server.max_connections` | Set the maximum number of concurrent active HTTP connections. `0` means unlimited. | `0` |
+| `http_server.max_connections` | Set the maximum number of concurrent active HTTP connections, counted across all workers. `0` means unlimited. The separate `net.max_connections` limit also applies, `64` connections for each listener worker by default. See [Incoming connection limits](../../networking.md#incoming-connection-limits). | `0` |
 | `http_server.workers` | Set the number of HTTP listener worker threads. | `1` |
 | `http_server.ingress_queue_event_limit` | Set the maximum number of deferred ingress queue entries. This setting applies only when `http_server.workers` is greater than `1`. | `8192` |
 | `http_server.ingress_queue_byte_limit` | Set the maximum size of the deferred ingress queue. This setting applies only when `http_server.workers` is greater than `1`. | `256M` |
-| `http_server.idle_timeout` | Maximum time an idle accepted HTTP connection is kept open. Connections that remain idle beyond this duration are closed. Set to `0` to disable. Accepts time values such as `10s` or `1m`. | `10s` |
+| `http_server.idle_timeout` | Maximum time an idle accepted HTTP connection is kept open. Connections that remain idle beyond this duration are closed. Set to `0` to disable. Accepts time values such as `10s` or `1m`. If the input sets `net.io_timeout` to a value greater than `0s`, that value applies instead. | `10s` |
 
 When `http_server.workers` is `1`, Fluent Bit does not use the deferred
 ingress queue, so the two `http_server.ingress_queue_*` settings have no
