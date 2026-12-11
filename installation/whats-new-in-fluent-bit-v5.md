@@ -32,7 +32,7 @@ Input chunks use adaptive size projections and append-sized storage hints to red
 
 ### Fluent Bit v5.2.1
 
-The following highlights describe additions in `5.2.1`. For changes that can affect existing configurations, see [Upgrade notes](upgrade-notes.md#changes-in-fluent-bit-v521).
+The following highlights describe additions in `5.2.1`. For changes that can affect existing configurations, see [Upgrade notes](upgrade-notes.md#changes-in-fluent-bit-v5.2.1).
 
 #### YAML defaults, anchors, and merge keys
 
