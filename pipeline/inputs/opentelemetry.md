@@ -28,6 +28,7 @@ For a cross-plugin explanation of the shared listener settings, see
 | `buffer_chunk_size`                 | Size of each buffer chunk allocated for HTTP requests (advanced users only).                                                                                                                  | `512K`      |
 | `buffer_max_size`                   | Maximum size of an OTLP request payload, as received and after decompression. Compatibility alias for `http_server.buffer_max_size`. See [Request size limits](#request-size-limits).         | 64 MiB      |
 | `encode_profiles_as_log`            | Encode profiles received as text and ingest them in the logging pipeline.                                                                                                                     | `true`      |
+| `grpc_max_frames`                   | Maximum number of gRPC messages in one `OTLP/GRPC` request. Must be a positive integer. See [gRPC message count limit](#grpc-message-count-limit).                                            | `1024`      |
 | `host`                              | The hostname.                                                                                                                                                                                 | `localhost` |
 | `http2`                             | Enable HTTP/2 protocol support for the OpenTelemetry receiver.                                                                                                                                | `true`      |
 | `http_server.max_connections`       | Maximum number of concurrent active HTTP connections. `0` means unlimited.                                                                                                                    | `0`         |
@@ -163,6 +164,12 @@ In v5.1.4 or later, the plugin enforces the following limits on `OTLP/GRPC` requ
 - The combined size of all messages in a request, after decompression, can't exceed `buffer_max_size`.
 
 Messages compressed with `gzip`, `zstd`, or `snappy` (set by the `grpc-encoding` header) are decompressed in bounded steps, so a highly compressed payload is rejected as soon as its expanded size reaches the limit. Requests that exceed a limit are rejected with gRPC status `8 (RESOURCE_EXHAUSTED)` and the message `gRPC message size exceeds limit` or `expanded gRPC payload size exceeds limit`. Compressed messages that use any other `grpc-encoding` value are rejected with gRPC status `12 (UNIMPLEMENTED)`. Uncompressed messages aren't affected by the `grpc-encoding` value.
+
+### gRPC message count limit
+
+The plugin limits each `OTLP/GRPC` request to `grpc_max_frames` gRPC messages, `1024` by default. These are the length-prefixed messages in the request body, not HTTP/2 frames. A request with more messages is rejected with gRPC status `8 (RESOURCE_EXHAUSTED)` and the message `too many gRPC frames`, and none of its data is ingested. If an earlier message in the request exceeds another limit, that limit's error is returned instead.
+
+`grpc_max_frames` must be a whole number from `1` to `2147483647`. Otherwise, Fluent Bit logs `grpc_max_frames must be a positive integer` and fails to start. If the value is loaded by a hot reload, the reload is aborted and Fluent Bit exits.
 
 ## Get started
 
