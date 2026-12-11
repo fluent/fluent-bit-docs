@@ -227,13 +227,20 @@ The HTTP-based input plugins that support bearer token validation share the foll
 | `oauth2.validate` | Enable `OAuth 2.0` `JWT` validation for incoming requests. | `false` |
 | `oauth2.issuer` | Expected issuer (`iss`) claim. Required when `oauth2.validate` is `true`. | _none_ |
 | `oauth2.jwks_url` | `JWKS` endpoint URL used to fetch public keys for token validation. Required when `oauth2.validate` is `true`. | _none_ |
-| `oauth2.allowed_audience` | Audience claim to enforce when validating tokens. | _none_ |
+| `oauth2.allowed_audience` | Expected audience (`aud`) claim. Required when `oauth2.validate` is `true`, unless `oauth2.allow_any_audience` is `true`. A token's `aud` value, or one of the strings in its `aud` array, must match it exactly. | _none_ |
+| `oauth2.allow_any_audience` | Accept tokens for any audience instead of checking `oauth2.allowed_audience`. Can't be combined with `oauth2.allowed_audience`. Fluent Bit logs a warning at startup when it's enabled. | `false` |
 | `oauth2.allowed_clients` | Authorized `client_id` or `azp` claim values. This key can be specified multiple times. | _none_ |
 | `oauth2.jwks_refresh_interval` | Seconds after a fetch before the next request that needs validation refetches `JWKS` keys. Keys aren't refreshed in the background. | `300` |
 | `oauth2.jwks_buffer_max_size` | Maximum size of the `JWKS` HTTP response, including headers and body. Must be between `4096` bytes and `16M`. Uses [unit sizes](../../configuring-fluent-bit.md#unit-sizes). Supported in v5.2 or later. | `1M` |
 | `oauth2.jwks_response_timeout` | Time limit for receiving the `JWKS` HTTP response after the request is sent. Must be between `1s` and `300s`. Supported in v5.2 or later. See [`JWKS` fetch limits](#jwks-fetch-limits). | `30s` |
 
 When validation is enabled, requests without a valid `Authorization: Bearer <token>` header are rejected. On the `http` input, `GET /health` requests are exempt when `enable_health_endpoint` is enabled.
+
+When validation is enabled, set either `oauth2.allowed_audience` or `oauth2.allow_any_audience`, but not both. Otherwise, the input fails to start, so Fluent Bit doesn't start. It logs `oauth2.validate requires a non-empty oauth2.allowed_audience` or `configure only one of oauth2.allowed_audience and oauth2.allow_any_audience`, followed by `unable to create oauth2 jwt context`. An empty `oauth2.allowed_audience` value, including an environment variable that resolves to an empty string, is reported as `unknown configuration property 'oauth2.allowed_audience'` instead.
+
+Tokens without an `aud` claim are always rejected. An `aud` claim that's an empty array, that isn't a string or an array, or whose first array element isn't a string is treated as missing. Fluent Bit logs a missing `aud` claim as `OAuth2 validation failed: missing aud claim (rejecting request with 401)` at the `error` level. With `oauth2.allowed_audience`, a token whose `aud` doesn't match is also rejected. Fluent Bit logs it as `OAuth2 validation failed: invalid argument (rejecting request with 401)` at the `error` level, the same message as for some other failed checks, and logs the `Audience mismatch` detail only at the `debug` level. With `oauth2.allow_any_audience` set to `true`, Fluent Bit accepts tokens issued for other services if they pass the other checks, and logs `oauth2.allow_any_audience is enabled; tokens for other audiences may be accepted` at startup. Set `oauth2.allowed_audience` to the `aud` value that your token issuer puts in tokens meant for this input. Enable `oauth2.allow_any_audience` only if you trust every token that the issuer signs, for any service.
+
+These settings are checked when the input starts. During a [hot reload](../../hot-reload.md), the previous pipeline has already stopped when they're checked, so an audience setting that's not set or that conflicts aborts the reload, and Fluent Bit exits. The `--dry-run` option doesn't detect these cases. It does detect an empty `oauth2.allowed_audience` value, and a hot reload with one is halted while the previous pipeline keeps running.
 
 #### `JWKS` fetch limits
 
