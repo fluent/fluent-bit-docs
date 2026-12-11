@@ -81,6 +81,23 @@ service:
   log_level: info
 ```
 
+The default value can contain other variables. In the following example, `flush` uses `FLUSH_INTERVAL` if it's set and not empty, then `DEFAULT_FLUSH`, and then `5`:
+
+```yaml
+service:
+  flush: ${FLUSH_INTERVAL:-${DEFAULT_FLUSH:-5}}
+  log_level: info
+```
+
+Fluent Bit expands a default only when it uses it, following the same conditions for each variable in the chain. If every variable in the chain is unset or empty and the last one has no default, the expression resolves to an empty string, Fluent Bit logs a warning, and keeps any text around it.
+
+Fluent Bit expands variables only in configuration values, not inside the value of another variable. For example, a `${...}` reference inside a value set in the `env` section is used literally.
+
+Defaults can be nested up to 16 levels deep, which allows up to 17 variables in one chain. If Fluent Bit needs a default nested deeper than that, it logs `[env] default value expansion exceeds 16 nested levels` and can't resolve the value:
+
+- In the `service` section, a filter, a processor, or a custom plugin, Fluent Bit fails to start.
+- In an input or output, Fluent Bit handles the setting the same way as an empty value. Most settings shared by all plugins, such as `tag`, `alias`, `log_level`, `workers`, and `net.*` settings, stop Fluent Bit from starting. Most plugin-specific settings, and a few shared settings such as `host`, `port`, and `listen`, fall back to their default values.
+
 ## Predefined variables
 
 Fluent Bit supports the following predefined environment variables. You can reference these variables in configuration files without defining them in the `env` section.
