@@ -111,6 +111,17 @@ A successful bulk response can be larger than `buffer_size`, in which case Fluen
 
 {% endhint %}
 
+### Index name formatting
+
+Fluent Bit builds the index name for each record as follows:
+
+- When `logstash_format` is `on`, the index name is the prefix, then `logstash_prefix_separator`, then the record's time in UTC formatted with `logstash_dateformat`. When `current_time_index` is `on`, the current time is used. If `logstash_dateformat` is empty, the name ends with the separator, such as `logstash-`.
+- The prefix is `logstash_prefix`, unless `logstash_prefix_key` is set and the record has a value for it. Fluent Bit uses that value only if it isn't empty and contains no line breaks, double quotes, backslashes, or other control characters, and it uses only the first 128 bytes. Otherwise, it uses `logstash_prefix`.
+- When `logstash_format` and `current_time_index` are `off` and `index` contains a [record accessor](../../administration/configuring-fluent-bit/classic-mode/record-accessor.md) pattern, the index name comes from the record. If the record doesn't have a key from the pattern, that part of the name is empty. If the value contains line breaks, double quotes, backslashes, or other control characters, Fluent Bit uses the `index` setting as written, including the pattern.
+- Otherwise, when `logstash_format` is `off`, Fluent Bit formats `index` with [strftime](https://man7.org/linux/man-pages/man3/strftime.3.html) using the current time in UTC, unless `generate_id` is `on` and `current_time_index` is `off`. In that case, it uses `index` as written. If `id_key` is set and `current_time_index` is `off`, records that have a string `id_key` value also use `index` as written. Fluent Bit still formats `index` once for each chunk in that case, so the chunk is dropped if `index` can't be formatted, even when every record has an `id_key` value.
+
+A name that Fluent Bit formats can be at most 255 bytes. If a Logstash-format name doesn't fit, Fluent Bit tries again with `-` as the separator. If the name still doesn't fit, a non-empty `logstash_dateformat` formats to an empty string, or `index` formats to an empty name or one longer than 255 bytes, Fluent Bit logs `could not format Logstash index` or `could not format Index`. It then drops the whole chunk, including records whose index names are valid, without retrying it. A name used as written, or one from a record accessor pattern, isn't checked.
+
 ## Get started
 
 To insert records into an OpenSearch service, you can run the plugin from the command line or through the configuration file.
