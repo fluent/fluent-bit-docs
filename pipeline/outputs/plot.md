@@ -144,6 +144,6 @@ This will generate a `PNG` image file showing the CPU usage over time.
 - If the specified `Key` isn't found in a record, an error is logged and that record is skipped.
 - If the output file can't be opened (for example, due to permissions), the plugin automatically falls back to writing to STDOUT.
 - The output file is opened in append mode, so new data is added to existing files.
-- New output files get mode `0640`, minus any bits set in the process `umask`, so only the owner and group can read them. Existing files keep their permissions.
+- New output files get mode `0640`, minus any bits set in the process `umask`. If the directory has a default ACL, that ACL applies instead of the `umask`. Existing files keep their permissions.
 
 {% endhint %}
