@@ -319,6 +319,8 @@ Output plugins that support outgoing `OAuth 2.0` authentication can expose the f
 | `oauth2.scope` | Optional scope parameter. | _none_ |
 | `oauth2.audience` | Optional audience parameter. | _none_ |
 | `oauth2.resource` | Optional resource parameter. | _none_ |
+| `oauth2.authorization_details` | Optional JSON string sent as the `authorization_details` parameter ([RFC 9396](https://www.rfc-editor.org/rfc/rfc9396)) in `OAuth 2.0` token requests. Fluent Bit doesn't validate the JSON. Can't be used with `oauth2.authorization_details_file`: if both are set, the output fails to start. | _none_ |
+| `oauth2.authorization_details_file` | Path to a file that contains the `authorization_details` JSON. Fluent Bit reads the file once at startup, trims leading and trailing whitespace, and reuses the value for every token refresh. Fluent Bit doesn't validate the JSON. The output fails to start if the file can't be read or is empty. Can't be used with `oauth2.authorization_details`: if both are set, the output fails to start. | _none_ |
 | `oauth2.auth_method` | Client authentication method. Supported values: `basic`, `post`, `private_key_jwt`. | `basic` |
 | `oauth2.jwt_key_file` | PEM private key file used with `private_key_jwt`. | _none_ |
 | `oauth2.jwt_cert_file` | Certificate file used to derive the `kid` or `x5t` header value for `private_key_jwt`. | _none_ |
@@ -329,6 +331,26 @@ Output plugins that support outgoing `OAuth 2.0` authentication can expose the f
 | `oauth2.timeout` | Timeout for token requests. | `0s` |
 | `oauth2.connect_timeout` | Connect timeout for token requests. | `0s` |
 | `oauth2.user_agent` | Optional `User-Agent` header to include on `OAuth 2.0` token requests. | _none_ |
+
+Fluent Bit reads the token response, including HTTP headers and body, into a buffer of up to 64 KiB. Some authorization servers return large tokens, for example when the token embeds `authorization_details`.
+
+The following example requests a token scoped by `authorization_details` that are read from a file:
+
+```yaml
+pipeline:
+  outputs:
+    - name: http
+      match: '*'
+      host: ingest.example.com
+      port: 443
+      tls: on
+      oauth2.enable: true
+      oauth2.token_url: https://auth.example.com/oauth2/token
+      oauth2.client_id: ${CLIENT_ID}
+      oauth2.client_secret: ${CLIENT_SECRET}
+      oauth2.scope: ingest
+      oauth2.authorization_details_file: /etc/fluent-bit/authorization-details.json
+```
 
 ### Example output configuration
 
