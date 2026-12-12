@@ -194,6 +194,7 @@
   * [Amazon Kinesis Data Firehose](pipeline/outputs/firehose.md)
   * [Amazon Kinesis Data Streams](pipeline/outputs/kinesis.md)
   * [Amazon S3](pipeline/outputs/s3.md)
+  * [Amazon S3 Tables](pipeline/outputs/s3tables.md)
   * [Apache SkyWalking](pipeline/outputs/skywalking.md)
   * [ArvanCloud CloudLogs](pipeline/outputs/arvancloud_cloudlogs.md)
   * [Bronto](pipeline/outputs/bronto.md)
