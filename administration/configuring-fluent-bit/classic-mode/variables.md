@@ -28,7 +28,12 @@ If the `${VARIABLE:-DEFAULT}` syntax is used, Fluent Bit will use the `DEFAULT` 
 1. The variable **isn't defined** (unset).
 2. The variable is defined but set to an **empty string** (`''`).
 
-Nesting **isn't supported**. You can't use the `${}` syntax within another `${}` definition. `${MY_VAR:-${OTHER_VAR}}` would be invalid.
+The default value can contain other variables, such as `${MY_VAR:-${OTHER_VAR:-default_value}}`. Fluent Bit expands a default only when it uses it, following the same conditions for each variable in the chain. If every variable in the chain is unset or empty and the last one has no default, the expression resolves to an empty string and Fluent Bit keeps any text around it. If the last variable isn't set, or is an environment variable of the Fluent Bit process with an empty value, Fluent Bit also logs a warning.
+
+Defaults can be nested up to 16 levels deep, which allows up to 17 variables in one chain. If Fluent Bit needs a default nested deeper than that, it logs `[env] default value expansion exceeds 16 nested levels` and can't resolve the value:
+
+* In the `[SERVICE]`, `[FILTER]`, or `[CUSTOM]` section, Fluent Bit fails to start.
+* In an `[INPUT]` or `[OUTPUT]` section, Fluent Bit handles the setting the same way as an empty value. Most settings that Fluent Bit handles for every input or output plugin, such as `Tag`, `Alias`, `Log_Level`, `Workers`, and `net.*` settings, stop Fluent Bit from starting. Plugin-specific settings accept the empty value, but Fluent Bit doesn't apply their default values, so the result depends on the plugin.
 
 ## Example
 
