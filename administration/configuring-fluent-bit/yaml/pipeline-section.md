@@ -65,6 +65,27 @@ It's possible to define multiple `pipeline` sections, but they won't operate ind
 
 {% endhint %}
 
+### Empty values
+
+A setting is empty when its value is an empty string, such as `tag: ""`, or when the key has no value, such as `tag:`. A value from an environment variable that's unset or set to an empty string is also empty. YAML null values such as `~` and `null` aren't empty: Fluent Bit uses them as literal strings.
+
+Settings that Fluent Bit handles for every input or output plugin can't be empty. These include `alias`, `log_level`, `net.*` settings, and on/off settings such as `tls.verify`. For inputs, they also include `tag`, `mem_buf_limit`, and `storage.type`, and for outputs, `workers`. `oauth2.*` settings can't be empty either, except on the `http` output. On inputs and outputs that run an HTTP listener, such as the `http` input and the `prometheus_exporter` output, the [shared HTTP listener settings](#shared-http-listener-settings-for-inputs) and their aliases can't be empty.
+
+An empty value for one of these settings stops Fluent Bit from starting, or halts a [hot reload](../../hot-reload.md) and keeps the running configuration. Fluent Bit logs:
+
+```text
+[error] [config] dummy: configuration property 'tag' has an empty value
+[error] [config] could not configure property 'tag' on input plugin with section name 'dummy'
+```
+
+The following settings accept an empty value:
+
+- `host` and `port`, and the input `listen` setting. Fluent Bit uses the plugin's default.
+- `tls.*` settings that take a path or a string, such as `tls.ca_file`.
+- The output `retry_limit` setting. Fluent Bit uses a limit of `1`.
+- The output `match` setting. If the configuration has one input and one output, the output receives all records. Otherwise, the output receives no records, and Fluent Bit logs a `NO match` warning.
+- Plugin-specific settings. Fluent Bit doesn't apply the setting's default value, so the result depends on the plugin: some plugins use their own default, and others use the empty value. For example, an empty `logstash_prefix` in the `es` output creates index names without a prefix. To use a default value, remove the setting.
+
 ## Inputs
 
 The `inputs` section defines one or more [input plugins](../../../pipeline/inputs.md). In addition to the settings unique to each plugin, all input plugins support the following configuration parameters:
