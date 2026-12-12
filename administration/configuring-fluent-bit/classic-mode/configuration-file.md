@@ -4,9 +4,10 @@
 
 One of the ways to configure Fluent Bit is using a main configuration file. Fluent Bit allows the use one configuration file that works at a global scope and uses the defined [Format and Schema](format-schema.md).
 
-The main configuration file supports four sections:
+The main configuration file supports five sections:
 
 - Service
+- Plugins
 - Input
 - Filter
 - Output
@@ -63,6 +64,17 @@ The following is an example of a `SERVICE` section:
 ```
 
 For scheduler and retry details, see [scheduling and retries](../../scheduling-and-retries.md).
+
+## Config plugins
+
+The `PLUGINS` section loads external plugins, such as [Go plugins](../../../development/golang-output-plugins.md) built as shared object files (`.so`). Each `Path` entry sets the path of one plugin. Fluent Bit logs a warning for any other key in the section and ignores it. You can also put this section in a separate file and set that file with `plugins_file` in the `SERVICE` section.
+
+The following is an example of a `PLUGINS` section:
+
+```text
+[PLUGINS]
+  Path /path/to/out_gstdout.so
+```
 
 ## Config input
 

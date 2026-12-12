@@ -26,6 +26,8 @@ pipeline:
       match: '*'
 ```
 
+The value of `plugins` must be a list of paths, even for a single plugin. An empty value, or a path that isn't in a list, stops Fluent Bit from starting with an error such as `unexpected event 'scalar-event' (6) in state 'plugins' (35)`.
+
 ## YAML plugins file included using the `plugins_file` option
 
 Additionally, you can define external plugins in a separate YAML file, then reference that file in the `plugins_file` key nested under the [`service` section](./service-section.md) of your YAML configuration file. For example:
