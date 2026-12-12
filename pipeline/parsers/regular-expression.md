@@ -35,6 +35,18 @@ A regular expression can run on data from sources you don't control, such as rec
 
 {% endhint %}
 
+## Regular expression nesting limit
+
+Fluent Bit can't compile a regular expression that's nested more than 255 levels deep. Each group, such as `(?:...)`, `(...)`, or `(?=...)`, adds a level, and so does each character class, such as `[a-z]`. A quantifier, such as `*`, `+`, `?`, or `{1}`, adds a level on top of the expression it repeats, whether that's a group or a single character. Alternatives separated by `|` don't add levels. For example, 255 nested groups compile, but 128 nested groups that each have a quantifier don't, and neither do 255 nested groups that contain `[a]` or `a*`. Like the work limit, this limit applies to every regular expression in Fluent Bit and can't be configured.
+
+In most features, a regular expression that can't be compiled stops Fluent Bit from starting. For example, a parser logs `Invalid regex pattern`, and a [Grep](../filters/grep.md) filter logs `could not compile regex pattern`. The message doesn't say why the expression can't be compiled, so if the expression is valid, check its nesting depth. Some features handle the error differently:
+
+- A [Tail](../inputs/tail.md) input logs `invalid 'tag_regex' config value`, ignores `tag_regex`, and tags records with the `tag` value as written.
+- A [conditional routing](../router.md#conditional-routing) `regex` or `not_regex` rule doesn't log an error, and the condition evaluates to false.
+- A `match_regex` pattern on a filter or output doesn't log an error and is ignored. A filter that also sets `match` uses `match` instead. A filter without `match` stops Fluent Bit from starting with the message `NO match rule for <name> filter instance`. An output without `match` logs `NO match for <name> output instance` and receives no records, except in a pipeline with one input and one output, where it receives all records.
+
+The `--dry-run` option reports this error for parsers, multiline parsers, and processor `condition` rules. It doesn't report errors in expressions that plugins compile when Fluent Bit starts, such as the rules of the Grep filter or the Content Modifier processor, or in `match_regex`, `tag_regex`, and conditional routing expressions.
+
 ## Configuration parameters
 
 The `regex` parser supports the following format-specific configuration parameter:
