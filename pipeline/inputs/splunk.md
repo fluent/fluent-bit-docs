@@ -139,6 +139,14 @@ pipeline:
 {% endtab %}
 {% endtabs %}
 
+Clients send the token in an `Authorization: Splunk <token>` header. When `splunk_token` is set, Fluent Bit checks the token before it decompresses the request body, and rejects a request that fails the check with one of these responses:
+
+- `401` with `{"text":"Token is required","code":2}`: the request has no `Authorization` header.
+- `401` with `{"text":"Invalid authorization","code":3}`: the header doesn't have the `Splunk <token>` form.
+- `403` with `{"text":"Invalid token","code":4}`: the token doesn't match any configured token.
+
+`GET` requests to `/services/collector/health` don't need a token and return `200` with `{"text":"Success","code":200}`. Other `GET` requests return `400`.
+
 ### Add a remote address field
 
 When `add_remote_addr` is set to `true`, a remote address field is injected into every record. The value is extracted from the `X-Forwarded-For` header, or falls back to the connection address if the header isn't present. Use `remote_addr_key` to customize the field name.
