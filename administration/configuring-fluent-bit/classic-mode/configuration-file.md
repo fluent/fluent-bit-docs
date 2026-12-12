@@ -67,7 +67,7 @@ For scheduler and retry details, see [scheduling and retries](../../scheduling-a
 
 ## Config plugins
 
-The `PLUGINS` section loads external plugins, such as [Go plugins](../../../development/golang-output-plugins.md) built as shared object files (`.so`). Each `Path` entry sets the path of one plugin. Fluent Bit logs a warning for any other key in the section and ignores it. You can also put this section in a separate file and set that file with `plugins_file` in the `SERVICE` section.
+The `PLUGINS` section loads external plugins, such as [Go plugins](../../../development/golang-output-plugins.md) built as shared object files (`.so`). Each `Path` entry sets the path of one plugin. Fluent Bit ignores any other key in the section, and logs a warning for it only when the section is in the main configuration file. You can also put this section in a separate file and set that file with `plugins_file` in the `SERVICE` section.
 
 The following is an example of a `PLUGINS` section:
 
