@@ -235,7 +235,7 @@ Fluent Bit reads the body of an HTTP/1 request by its `Content-Length` header, o
 
 These rules apply to HTTP/1 requests, including requests that ask to upgrade to HTTP/2. Connections that start with the HTTP/2 connection preface aren't affected.
 
-The body ends after the number of bytes in `Content-Length`, or after the last chunk of a chunked body. Fluent Bit ignores empty lines before a request line. Any other bytes after the body, for example when `Content-Length` is smaller than the body, are read as the start of the next request, which then fails.
+The body ends after the number of bytes in `Content-Length`, or after the last chunk of a chunked body. Fluent Bit ignores empty lines before a request line. Any other bytes after the body, for example when `Content-Length` is smaller than the body, are read as the start of the next request, as described for pipelined requests in the next paragraph.
 
 Fluent Bit doesn't support HTTP/1.1 pipelining. If a client sends a request before it receives the response to the previous one, Fluent Bit can process the later request late, or drop it without a response. Fluent Bit processes at most one waiting request each time more data arrives, discards requests that follow a request without a body, and drops requests that are still waiting when the connection closes. Wait for each response before you send the next request on the same connection.
 
