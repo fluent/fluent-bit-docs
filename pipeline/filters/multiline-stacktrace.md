@@ -55,7 +55,7 @@ The plugin supports the following configuration parameters:
 | `mode` | Mode can be `parser` for regular expression concatenation, or `partial_message` to concatenate split Docker logs. |
 | `multiline.key_content` | Key name that holds the content to process. A multiline parser definition can specify the `key_content` This option allows for overwriting that value for the purpose of the filter. |
 | `multiline.parser` | Specify one or multiple [Multiline Parser definitions](../../pipeline/parsers/multiline-parsing.md) to apply to the content. You can specify multiple multiline parsers to detect different formats by separating them with a comma. |
-| `partial_message.max_pending` | In `partial_message` mode, the maximum number of partial messages that can wait for their remaining fragments at the same time. While this number is reached, fragments of other messages aren't buffered and continue through the pipeline as they arrived. Set to `0` to disable the limit. Default: `1024`. |
+| `partial_message.max_pending` | In `partial_message` mode, the maximum number of partial messages that can wait for their remaining fragments at the same time. While this number is reached, fragments of other messages aren't buffered and continue through the pipeline as they arrived. Set to `0` to disable the limit. A negative value stops Fluent Bit from starting. Default: `1024`. |
 
 ## Configuration example
 
@@ -369,6 +369,8 @@ In `partial_message` mode the filter keeps the fragments of each message in memo
 
 - **Size of one message**: the content buffered for a message follows the service option [`multiline_buffer_limit`](../../administration/configuring-fluent-bit/yaml/service-section.md), which defaults to `2MB`. When a fragment doesn't fit, the filter emits the content buffered so far with the `multiline_truncated: true` metadata key and starts a new buffer with that fragment. A message larger than the limit is delivered as several records, split between fragments, and no content is dropped. Fragments are never split, so a single fragment that's larger than the limit is buffered whole and delivered as its own record, and a message can then use more memory than the limit. A value of `0` disables this limit.
 - **Number of pending messages**: `partial_message.max_pending` sets how many messages can wait for fragments at the same time. While that number is reached, the fragments of other messages aren't concatenated. They continue through the pipeline unchanged, including their `partial_message`, `partial_id`, `partial_ordinal`, and `partial_last` keys.
+
+Each time the filter emits a truncated record, in either mode, it increments the `fluentbit_filter_emit_truncated_total` counter. The counter's `name` label is the name or alias of the filter instance. For more information about metrics, see [Monitoring](../../administration/monitoring.md).
 
 The following example raises both limits:
 
