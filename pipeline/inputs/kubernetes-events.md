@@ -44,6 +44,8 @@ To bound this, `kube_watch_timeout` sets a maximum lifetime for each watch reque
 
 Setting `kube_watch_timeout` to `0` disables both timeouts and restores the previous behavior, where a watch connection stays open indefinitely.
 
+Each line of the watch stream holds one event. If a line isn't valid JSON, Fluent Bit skips it, logs `skipping malformed watch line of <N> bytes` at the `warn` level, and continues with the next line. The event in that line isn't ingested.
+
 ## Threading
 
 This input always runs in its own [thread](../../administration/multithreading.md#inputs).
