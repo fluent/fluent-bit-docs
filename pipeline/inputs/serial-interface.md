@@ -19,7 +19,7 @@ This plugin has the following configuration parameters:
 | `separator` | Specify a separator string that's used to determine when a message ends.                                                                 | _none_  |
 | `threaded`  | Indicates whether to run this input in its own [thread](../../administration/multithreading.md#inputs).                                  | `false` |
 
-When `format` is `json` and the buffered data isn't valid JSON, the plugin discards all of it, including any valid records that were buffered with the invalid data, and continues with the next data it reads. The plugin logs this only at the `debug` level. Incomplete JSON is kept until the rest arrives.
+When `format` is `json` and the buffered data isn't valid JSON, the plugin discards all of it, including any valid records that were buffered with the invalid data, and continues with the next data it reads. The plugin logs this only at the `debug` level. Incomplete JSON is kept until the rest arrives. The plugin holds at most 8,191 bytes of unprocessed data. If incomplete JSON reaches 8,190 bytes, the plugin stops reading from the device and doesn't ingest any more data until Fluent Bit restarts.
 
 ## Get started
 
