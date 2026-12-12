@@ -182,4 +182,6 @@ Wildcard character (`*`) supports including multiple files. A relative wildcard 
 
 Files matching the wildcard character are included unsorted. If plugin ordering between files needs to be preserved, the files should be included explicitly.
 
-Environment variables aren't supported in the `includes` section. The path to the file must be specified as a literal string.
+A wildcard pattern can have at most four path components that contain a wildcard, and at most 64 path components from the first component with a wildcard to the end. The `?` character also counts as a wildcard, and on Linux and macOS so do bracket expressions such as `[ab]`. On Linux and macOS, an unescaped `[` also starts the count of 64 components, even if no `]` closes it. The pattern must also fit in the maximum path length of the system after it's joined to the directory of the main configuration file. A pattern that breaks one of these limits is an error, and Fluent Bit doesn't load the configuration.
+
+Environment variables aren't supported in `@INCLUDE` paths. The path to the file must be specified as a literal string.
