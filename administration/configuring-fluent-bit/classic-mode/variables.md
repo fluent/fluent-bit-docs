@@ -28,9 +28,7 @@ If the `${VARIABLE:-DEFAULT}` syntax is used, Fluent Bit will use the `DEFAULT` 
 1. The variable **isn't defined** (unset).
 2. The variable is defined but set to an **empty string** (`''`).
 
-The default value can contain other variables, such as `${MY_VAR:-${OTHER_VAR:-default_value}}`. Fluent Bit expands a default only when it uses it, following the same conditions for each variable in the chain. If every variable in the chain is unset or empty and the last one has no default, the expression resolves to an empty string, Fluent Bit logs a warning, and keeps any text around it.
-
-Fluent Bit expands variables only in configuration values, not inside the value of another variable. For example, a `${...}` reference inside a value set with `@SET` is used literally.
+The default value can contain other variables, such as `${MY_VAR:-${OTHER_VAR:-default_value}}`. Fluent Bit expands a default only when it uses it, following the same conditions for each variable in the chain. If every variable in the chain is unset or empty and the last one has no default, the expression resolves to an empty string and Fluent Bit keeps any text around it. If the last variable isn't set, or is an environment variable of the Fluent Bit process with an empty value, Fluent Bit also logs a warning.
 
 Defaults can be nested up to 16 levels deep, which allows up to 17 variables in one chain. If Fluent Bit needs a default nested deeper than that, it logs `[env] default value expansion exceeds 16 nested levels` and can't resolve the value:
 
