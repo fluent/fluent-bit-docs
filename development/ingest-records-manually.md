@@ -18,6 +18,8 @@ Every record must be in a JSON array that contains at least two entries. The fir
 [1449505010, {"key1": "some value", "key2": false}]
 ```
 
+The plugin collects pushed data in a buffer and converts it to records when it can. If the buffered data is incomplete JSON, the plugin keeps it until the rest arrives. If the buffered data isn't valid JSON, the plugin logs `lib data invalid, discarding <N> buffered bytes` and discards all of it, including any valid records that were buffered with the invalid data, such as records sent in the same `flb_lib_push()` call. Data that's pushed afterward is ingested as usual.
+
 ## Usage
 
 The following C code snippet shows how to insert a few JSON records into a running Fluent Bit engine:
