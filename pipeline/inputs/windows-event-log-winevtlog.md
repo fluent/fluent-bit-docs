@@ -14,9 +14,9 @@ The plugin supports the following configuration parameters:
 |:----------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------|
 | `channels`                  | A comma-separated list of channels to read from.                                                                                                                                           | _none_   |
 | `db`                        | Optional. Set the path to save the read offsets.                                                                                                                                           | _none_   |
-| `event_data_as_map`         | Optional. Emit `EventData` as a named map built from provider metadata instead of string inserts. Requires `event_template_cache_size` greater than zero.                                  | `false`  |
+| `event_data_as_map`         | Optional. Emit `EventData` as a named map built from provider metadata instead of string inserts. Requires `event_template_cache_size` between `1` and `65536`.                            | `false`  |
 | `event_query`               | Specify XML query for filtering events.                                                                                                                                                    | `*`      |
-| `event_template_cache_size` | Optional. Maximum number of provider event templates cached when `event_data_as_map` is enabled.                                                                                           | `256`    |
+| `event_template_cache_size` | Optional. Maximum number of provider event templates cached when `event_data_as_map` is enabled. Must be between `1` and `65536` when `event_data_as_map` is enabled.                      | `256`    |
 | `ignore_missing_channels`   | Optional. Whether to ignore event channels not present in the event log, and continue running with subscribed channels.                                                                    | `false`  |
 | `interval_nsec`             | Optional. Set the polling interval for each channel. (nanoseconds)                                                                                                                         | `0`      |
 | `interval_sec`              | Optional. Set the polling interval for each channel.                                                                                                                                       | `1`      |
@@ -136,7 +136,7 @@ pipeline:
 
 By default, the `EventData` values of an event are emitted as string inserts. When `event_data_as_map` is set to `true`, the plugin uses the event provider's metadata to emit `EventData` as a named map, so each value is keyed by its field name instead of appearing as a positional string insert.
 
-This mode caches provider event templates. Use `event_template_cache_size` to set the maximum number of cached templates. The value must be greater than zero when `event_data_as_map` is enabled, otherwise the plugin exits with an error.
+This mode caches provider event templates. Use `event_template_cache_size` to set the maximum number of cached templates. When `event_data_as_map` is enabled, the value must be between `1` and `65536`. Otherwise, the plugin logs `event_template_cache_size must be between 1 and 65536 when event_data_as_map is enabled` and Fluent Bit doesn't start.
 
 {% tabs %}
 {% tab title="fluent-bit.yaml" %}
