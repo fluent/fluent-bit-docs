@@ -202,6 +202,22 @@ These checks apply to HTTP/1 requests, including HTTP/1.1 requests that ask to u
 
 Fluent Bit fails to start if `http_server.http1_max_header_size` isn't a number, is negative, or has a suffix other than `K`, `KB`, `KiB`, `M`, `MB`, `MiB`, `G`, `GB`, or `GiB`, and logs `[http_server] invalid http_server.http1_max_header_size`. The suffixes aren't case-sensitive and must follow the number without a space. Fractional values are truncated to whole bytes, and values that truncate to `0` select the default.
 
+#### Request body framing
+
+Fluent Bit reads the body of an HTTP/1 request by its `Content-Length` header, or by chunked transfer encoding. Fluent Bit closes the connection without a response or a log message when:
+
+- The `Transfer-Encoding` header is empty, appears more than once, or has any value other than `chunked`, such as `gzip`, `identity`, or `gzip, chunked`. The value isn't case-sensitive. To send a compressed body, use the `Content-Encoding` header instead.
+- The request has both a `Transfer-Encoding` header and a `Content-Length` header.
+- The `Content-Length` header isn't a whole number, such as `-1`, `+9`, or `9, 9`, or the request has more than one `Content-Length` header with different values.
+- A `POST` or `PUT` request has neither a `Content-Length` header nor chunked transfer encoding.
+- A chunked body is empty, or uses chunk extensions or trailer fields.
+
+These rules apply to HTTP/1 requests, including requests that ask to upgrade to HTTP/2. Connections that start with the HTTP/2 connection preface aren't affected.
+
+The body ends after the number of bytes in `Content-Length`, or after the last chunk of a chunked body. Fluent Bit ignores empty lines before a request line. Any other bytes after the body, for example when `Content-Length` is smaller than the body, are read as the start of the next request, which then fails.
+
+Fluent Bit doesn't support HTTP/1.1 pipelining. If a client sends a request before it receives the response to the previous one, Fluent Bit can process the later request late, or drop it without a response. Fluent Bit processes at most one waiting request each time more data arrives, discards requests that follow a request without a body, and drops requests that are still waiting when the connection closes. Wait for each response before you send the next request on the same connection.
+
 #### Request body decompression
 
 In v5.0 or later, these inputs automatically decompress request bodies sent with the `Content-Encoding` header set to `gzip`, `zstd`, or `snappy`, whatever the `http2` setting. In earlier versions, the supported encodings depended on the input and, for some inputs, on the `http2` setting. Requests without a `Content-Encoding` header, or with `identity`, aren't decompressed. `http_server.buffer_max_size` limits the request as received, and `http_server.max_decoded_body_size` limits the body after decompression.
