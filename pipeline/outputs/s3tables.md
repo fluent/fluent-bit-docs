@@ -101,6 +101,8 @@ The following AWS IAM permissions are required to use this plugin. Scope the `Re
 }
 ```
 
+If the table uses server-side encryption with an AWS Key Management Service (AWS KMS) key, the key policy must also allow the `putrows.s3tables.amazonaws.com` service principal to use `kms:GenerateDataKey` and `kms:Decrypt` on that key. Otherwise, S3 Tables can't write the rows. See [Setting up PutRows](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-putrows-setting-up.html) in the AWS documentation.
+
 ## Map records to table columns
 
 The plugin sends each Fluent Bit record as a JSON object, so the table schema must accept every key in the record.
@@ -188,7 +190,7 @@ The plugin retries a chunk using the [Fluent Bit retry mechanism](../../administ
 
 The plugin doesn't retry other errors, including `400` validation errors, because retrying can't fix them.
 
-Delivery is at-least-once only while Fluent Bit keeps retrying a chunk. The default `Retry_Limit` is `1`. After the retries run out, Fluent Bit discards the chunk, or moves it to the [Dead Letter Queue](../../administration/dead-letter-queue.md) if you enable it, so its records aren't written. A missing IAM permission is retried in this way until the retries run out. To keep records through an outage, set `Retry_Limit` to cover the expected outage duration or enable the Dead Letter Queue.
+Delivery is at-least-once only while Fluent Bit keeps retrying a chunk. The default `Retry_Limit` is `1`. After the retries run out, Fluent Bit discards the chunk, or moves it to the [Dead Letter Queue](../../administration/dead-letter-queue.md) if you enable it. The records of the requests that S3 Tables didn't accept aren't written. A missing IAM permission is retried in this way until the retries run out. To keep records through an outage, set `Retry_Limit` to cover the expected outage duration or enable the Dead Letter Queue.
 
 Fluent Bit can write rows more than once in these cases:
 
@@ -206,7 +208,7 @@ The plugin always connects over HTTPS. Setting `tls` to `on` fails startup with 
 
 ## Monitor and change the table schema
 
-S3 Tables buffers rows before it commits them to the table, so rows might not be visible to queries immediately. To check the state of the write channel for a table, use the `GetChannel` API. See [Monitoring PutRows](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-putrows-monitoring.html) in the AWS documentation.
+S3 Tables buffers rows before it commits them to the table, so rows might not be visible to queries immediately. To check the state of the write channel for a table, use the `GetChannel` API. Calling `GetChannel` requires the `s3tables:GetChannel` permission, which the plugin itself doesn't need. See [Monitoring PutRows](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-putrows-monitoring.html) in the AWS documentation.
 
 S3 Tables blocks schema changes while the table has rows that it accepted but hasn't committed yet. With continuous writes, a schema change can therefore be refused. To change the schema of a table that Fluent Bit writes to, follow these steps:
 
@@ -215,13 +217,13 @@ S3 Tables blocks schema changes while the table has rows that it accepted but ha
 1. Change the table schema. If S3 Tables refuses the change because rows are still buffered, wait and retry it.
 1. Update the Fluent Bit configuration and the producers so that the record keys match the new schema.
 1. Wait a few seconds. S3 Tables recognizes the new schema within a few seconds, and it can validate requests against the old schema during that time.
-1. Start the producers and Fluent Bit again.
+1. Start Fluent Bit, and then start the producers. If you use the [Tail](../inputs/tail.md) input, set its `db` option so that it continues from the saved file offsets. Without `db`, Tail starts at the end of each file and skips lines that it hadn't read before Fluent Bit stopped.
 
 Fluent Bit can still hold records that were created with the old keys, for example in chunks that are waiting for a retry or stored on disk, and a record with a key that isn't a column fails with a `400` error that the plugin doesn't retry. To keep these records valid, change the schema in a compatible order:
 
 - **Add a column**: Add the column as an optional column, or give it a write-default value. A required column without a write-default rejects every record that doesn't have the key. After the new schema is recognized, update Fluent Bit to add the key.
 - **Remove a column**: Make the column optional, or give it a write-default value, and wait for the new schema to be recognized. Then update Fluent Bit to stop adding the key. A required column without a write-default rejects every record that doesn't have the key, so records are lost if you stop sending the key first. Drop the column only after no record with the old key can still be in Fluent Bit.
-- **Rename a column**: Add the new column, update Fluent Bit to use the new key, and then handle the old column as described for removing a column. Rows that are already in the table keep their values in the old column, so copy the values to the new column before you drop the old one. Queries that use the new name don't return the earlier values until you do.
+- **Rename a column**: Add the new column as described for adding a column, and make the old column optional or give it a write-default value. After the new schema is recognized, update Fluent Bit to use the new key. Drop the old column only after no record with the old key can still be in Fluent Bit. Rows that are already in the table keep their values in the old column, so copy the values to the new column before you drop the old one. Queries that use the new name don't return the earlier values until you do.
 
 ## Worker support
 
