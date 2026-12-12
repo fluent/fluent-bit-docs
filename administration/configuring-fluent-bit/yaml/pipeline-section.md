@@ -83,7 +83,7 @@ The following settings accept an empty value:
 - `host` and `port`, and the input `listen` setting. Fluent Bit uses the plugin's default.
 - `tls.*` settings that take a path or a string, such as `tls.ca_file`.
 - The output `retry_limit` setting. Fluent Bit uses a limit of `1`.
-- The output `match` setting. If the configuration has one input and one output, the output receives all records. Otherwise, the output receives no records, and Fluent Bit logs a `NO match` warning.
+- The output `match` setting. If the output also sets `match_regex`, Fluent Bit routes records by `match_regex` alone. Otherwise, if the configuration has one input and one output, the output receives all records. In any other case, the output receives no records, and Fluent Bit logs a `NO match` warning.
 - Plugin-specific settings. Fluent Bit doesn't apply the setting's default value, so the result depends on the plugin: some plugins use their own default, and others use the empty value. For example, an empty `logstash_prefix` in the `es` output creates index names without a prefix. To use a default value, remove the setting.
 
 ## Inputs
