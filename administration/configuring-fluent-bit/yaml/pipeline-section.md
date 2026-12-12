@@ -330,6 +330,20 @@ Output plugins that support outgoing `OAuth 2.0` authentication can expose the f
 | `oauth2.connect_timeout` | Connect timeout for token requests. | `0s` |
 | `oauth2.user_agent` | Optional `User-Agent` header to include on `OAuth 2.0` token requests. | _none_ |
 
+#### Token responses
+
+Fluent Bit accepts a token response only when it has the HTTP status `200` and a JSON object body that contains all of these keys:
+
+- `access_token`: the token. Fluent Bit sends it in an `Authorization: Bearer <access_token>` header.
+- `token_type`: the type of the token. Fluent Bit requires this key, but always sends the token with the `Bearer` scheme.
+- `expires_in`: the lifetime of the token in seconds, as a JSON number or as a string of digits. The value must be a whole number that isn't greater than `315360000`, which is 10 years.
+
+Fluent Bit parses at most 32 JSON elements in the body. The object itself, each key, and each value count as one element, including keys and values inside nested objects and arrays. A body with only top-level keys, and no objects or arrays as values, can have up to 15 keys.
+
+Fluent Bit treats a token as valid for 90% of its `expires_in` value, and requests a new token `oauth2.refresh_skew_seconds` before that time. The 90% value must be greater than `oauth2.refresh_skew_seconds`. With the default of `60` seconds, `expires_in` must be at least `67`. If you set `oauth2.refresh_skew_seconds` to `0` or less, Fluent Bit uses `60`. If a key appears more than once, Fluent Bit uses the last value. Each `expires_in` value must still be a whole number that isn't greater than `315360000`.
+
+When Fluent Bit rejects a token response, the output doesn't send the records and retries the flush, as set by the output's `retry_limit` setting. If the body isn't valid JSON or is too large to parse, Fluent Bit logs `[oauth2] cannot parse payload`. If the body isn't a JSON object, it logs `[oauth2] invalid JSON response`. For other rejections, such as a missing key or an HTTP status other than `200`, Fluent Bit doesn't log the reason. The HTTP output and the OpenTelemetry output over HTTP/1.1 log `could not flush records to <host>:<port> (http_do=-1)`. When the OpenTelemetry output uses HTTP/2 or gRPC, it logs `failed to obtain oauth2 access token`.
+
 ### Example output configuration
 
 The following is an example of an `outputs` section that contains a `stdout` plugin:
