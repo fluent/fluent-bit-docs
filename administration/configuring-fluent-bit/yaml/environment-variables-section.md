@@ -96,7 +96,7 @@ Fluent Bit expands variables only in configuration values, not inside the value 
 Defaults can be nested up to 16 levels deep, which allows up to 17 variables in one chain. If Fluent Bit needs a default nested deeper than that, it logs `[env] default value expansion exceeds 16 nested levels` and can't resolve the value:
 
 - In the `service` section, a filter, a processor, or a custom plugin, Fluent Bit fails to start.
-- In an input or output, Fluent Bit handles the setting the same way as an empty value. Most settings shared by all plugins, such as `tag`, `alias`, `log_level`, `workers`, and `net.*` settings, stop Fluent Bit from starting. Most plugin-specific settings, and a few shared settings such as `host`, `port`, and `listen`, fall back to their default values.
+- In an input or output, Fluent Bit handles the setting the same way as an empty value. Most settings that Fluent Bit handles for every input or output plugin, such as `tag`, `alias`, `log_level`, `workers`, and `net.*` settings, stop Fluent Bit from starting. Plugin-specific settings accept the empty value, but Fluent Bit doesn't apply their default values, so the result depends on the plugin.
 
 ## Predefined variables
 
