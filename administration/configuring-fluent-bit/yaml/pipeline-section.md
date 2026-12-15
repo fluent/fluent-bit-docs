@@ -276,6 +276,7 @@ The HTTP-based input plugins that support bearer token validation share the foll
 | `oauth2.jwks_ca_file` | PEM bundle of trusted certificate authorities for the HTTPS endpoint. Use either this setting or `oauth2.jwks_ca_path`. | _none_ |
 | `oauth2.jwks_ca_path` | OpenSSL hashed directory of trusted certificates for the HTTPS endpoint. Use either this setting or `oauth2.jwks_ca_file`. | _none_ |
 | `oauth2.jwks_key_thumbprint` | Restrict validation to one RSA signing key by its SHA-256 JWK thumbprint, encoded as unpadded base64url. | _none_ |
+| `oauth2.jwks_max_stale` | How long to allow cached keys after the cache expires if a refresh is in progress or fails. `0` disables stale key use. | `0` |
 | `oauth2.jwks_response_timeout` | Time limit for receiving the `JWKS` HTTP response after the request is sent. Must be between `1s` and `300s`. Supported in v5.2 or later. See [`JWKS` fetch limits](#jwks-fetch-limits). | `30s` |
 
 When validation is enabled, requests without a valid `Authorization: Bearer <token>` header are rejected. On the `http` input, `GET /health` requests are exempt when `enable_health_endpoint` is enabled.
@@ -306,11 +307,15 @@ The `oauth2.jwks_buffer_max_size` and `oauth2.jwks_response_timeout` limits are 
 
 An out-of-range value stops Fluent Bit from starting. During a [hot reload](../../hot-reload.md), the previous pipeline has already stopped when the value is checked, so the reload is aborted and Fluent Bit exits. The `--dry-run` option doesn't detect out-of-range values.
 
-`JWKS` keys are fetched on demand, so a misconfigured or oversized `JWKS` endpoint isn't detected at startup. Fluent Bit fetches keys when a request carries an RS256 token with a `kid` header and the cache is empty or older than `oauth2.jwks_refresh_interval`. Malformed tokens, tokens without `kid`, and tokens that use another algorithm are rejected without a fetch.
+Fluent Bit validates the URL scheme before startup but contacts the endpoint only when it needs keys. A request with an RS256 token and a `kid` header triggers a fetch if the cache is empty or `oauth2.jwks_refresh_interval` seconds have elapsed since the last successful fetch. Malformed tokens, tokens without `kid`, and tokens that use another algorithm are rejected without a fetch.
 
-The fetch is synchronous. While it runs, other requests to the same input that need validation wait. The `oauth2.jwks_response_timeout` clock starts after the request is sent, so DNS resolution, connection setup, and the TLS handshake aren't included.
+One HTTP worker per input fetches keys at a time. A slow endpoint can delay other requests on that worker while other inputs continue to run. The `oauth2.jwks_response_timeout` clock starts after the request is sent, so DNS resolution, connection setup, and the TLS handshake aren't included.
 
-If a fetch fails, for example because the response exceeds `oauth2.jwks_buffer_max_size` or reaches the `oauth2.jwks_response_timeout` limit, Fluent Bit logs an error and rejects the request, even if previously cached keys could validate the token. Each following request that needs a fetch tries again and is rejected until a fetch succeeds. The [HTTP](../../../pipeline/inputs/http.md) input responds with `401`. The [OpenTelemetry](../../../pipeline/inputs/opentelemetry.md) input responds with `401`, or with gRPC status `16` (`UNAUTHENTICATED`) for gRPC requests.
+A successful refresh replaces the entire cached key set. A valid empty `keys` array removes all previous keys. If a fetch fails or the response is malformed, Fluent Bit keeps the previous set and retries at most once per second as requests arrive.
+
+By default, validation fails if fresh keys are unavailable. The [HTTP](../../../pipeline/inputs/http.md) input responds with `401`. The [OpenTelemetry](../../../pipeline/inputs/opentelemetry.md) input responds with `401`, or with gRPC status `16` (`UNAUTHENTICATED`) for gRPC requests.
+
+To keep using cached keys briefly during a refresh or after a failure, set `oauth2.jwks_max_stale` to a duration such as `30s`. This period starts when the cache expires. Retries don't extend it. Allowing stale keys can delay revocation, so leave the default of `0` if you need to stop using keys as soon as the cache expires.
 
 ### Example input configuration
 
