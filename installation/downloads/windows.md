@@ -113,18 +113,18 @@ For version 1.9 and later, `td-agent-bit` is a deprecated package and was remove
 
 ## Installation packages
 
-The latest stable version is 5.2.1.
+The latest stable version is 5.2.2.
 
 <!-- vale off -->
 
 | INSTALLERS | SHA256 CHECKSUMS |
 | ----------- | ---------------- |
-| [`fluent-bit-5.2.1-win32.exe`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win32.exe) | [38a0d64643c3af6367ab197f761b99512c2261e3d26dbf6eb984e57014f43159](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win32.exe.sha256) |
-| [`fluent-bit-5.2.1-win32.zip`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win32.zip) | [46da21673191dd3d37d484d6230d784f7f1fc70ee27b394b5e5ec52cd3a1eaed](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win32.zip.sha256) |
-| [`fluent-bit-5.2.1-win64.exe`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win64.exe) | [f49f19fcf4826224a334bb2e84a71343d34a663533d0e40828e5f478fdf88e9c](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win64.exe.sha256) |
-| [`fluent-bit-5.2.1-win64.zip`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win64.zip) | [0211206273e96f14d5022baa04f6a4d10f695bfb5539393468c1d01592d6a0ca](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win64.zip.sha256) |
-| [`fluent-bit-5.2.1-winarm64.exe`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-winarm64.exe) | [f1d1355b7472564453e42b0c38e21eb0b870191b9c6f085298027720d3201efc](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-winarm64.exe.sha256) |
-| [`fluent-bit-5.2.1-winarm64.zip`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-winarm64.zip) | [15f76a05f8a4dd53e1cda511420e7be91fb58523c4888742db0165c6b38bda61](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-winarm64.zip.sha256) |
+| [`fluent-bit-5.2.2-win32.exe`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win32.exe) | [0ee2456378199858375eb73d31bfe7973a90988c6359e9a9b328ae08f70fcc14](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win32.exe.sha256) |
+| [`fluent-bit-5.2.2-win32.zip`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win32.zip) | [2d19ab3196e70a352ec5703caadcd4f0120d807e1e6bc0fac4c8d5d9e0dbc109](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win32.zip.sha256) |
+| [`fluent-bit-5.2.2-win64.exe`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win64.exe) | [79216843ebb5cace63dc10025d47647e04abdfc9a704e2f7b8866fe55b43927c](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win64.exe.sha256) |
+| [`fluent-bit-5.2.2-win64.zip`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win64.zip) | [a6d778eb26205f03df2056101883df6d899859d268a67ce2eb696084d0e95f3a](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win64.zip.sha256) |
+| [`fluent-bit-5.2.2-winarm64.exe`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-winarm64.exe) | [ee9b1ecb3d6eaf48131cc6a46a43da450378497a2723d0850563e9c4dbe7d8b8](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-winarm64.exe.sha256) |
+| [`fluent-bit-5.2.2-winarm64.zip`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-winarm64.zip) | [c9ca8d0ac50cb0aac1eaf9ecb5d2d5afa4e7875643ec4317e14f5b6129f0c0fa](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-winarm64.zip.sha256) |
 
 <!-- vale on -->
 
@@ -132,14 +132,14 @@ These packages are built with GitHub Actions.
 
 MSI installers are also available:
 
-- [`fluent-bit-5.2.1-win32.msi`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win32.msi)
-- [`fluent-bit-5.2.1-win64.msi`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-win64.msi)
-- [`fluent-bit-5.2.1-winarm64.msi`](https://packages.fluentbit.io/windows/fluent-bit-5.2.1-winarm64.msi)
+- [`fluent-bit-5.2.2-win32.msi`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win32.msi)
+- [`fluent-bit-5.2.2-win64.msi`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-win64.msi)
+- [`fluent-bit-5.2.2-winarm64.msi`](https://packages.fluentbit.io/windows/fluent-bit-5.2.2-winarm64.msi)
 
 To check the integrity, use the `Get-FileHash` cmdlet for PowerShell.
 
 ```shell
-Get-FileHash fluent-bit-5.2.1-win32.exe
+Get-FileHash fluent-bit-5.2.2-win32.exe
 ```
 
 ## Installing from a ZIP archive
@@ -149,13 +149,13 @@ Get-FileHash fluent-bit-5.2.1-win32.exe
 1. Expand the ZIP archive. You can do this by clicking **Extract All** in Explorer or `Expand-Archive` in PowerShell.
 
    ```shell
-   Expand-Archive fluent-bit-5.2.1-win64.zip -DestinationPath .
+   Expand-Archive fluent-bit-5.2.2-win64.zip -DestinationPath .
    ```
 
    The ZIP package contains a top-level folder named after the archive, with the following set of files.
 
    ```text
-   fluent-bit-5.2.1-win64
+   fluent-bit-5.2.2-win64
    ├── bin
    │   ├── fluent-bit.dll
    │   ├── fluent-bit.exe
@@ -228,7 +228,7 @@ The uninstaller also supports a silent uninstall using the same `/S` flag. This 
 ## Installing from the MSI installer
 
 1. Download an `MSI` installer for the appropriate 32-bit, 64-bit, or ARM64 build.
-1. Double-click the `MSI` installer, or run it with `msiexec`, for example `msiexec /i fluent-bit-5.2.1-win64.msi`. Standard `msiexec` options apply, such as `/qn` for a silent installation, which must run from an elevated prompt.
+1. Double-click the `MSI` installer, or run it with `msiexec`, for example `msiexec /i fluent-bit-5.2.2-win64.msi`. Standard `msiexec` options apply, such as `/qn` for a silent installation, which must run from an elevated prompt.
 
 The `MSI` installer installs in the same default folder as the `EXE` installer, but it also sets up a Windows service. On a new installation:
 

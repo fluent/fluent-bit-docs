@@ -28,6 +28,7 @@ For a cross-plugin explanation of the shared listener settings, see
 | `buffer_chunk_size`                 | Size of each buffer chunk allocated for HTTP requests (advanced users only).                                                                                                                  | `512K`      |
 | `buffer_max_size`                   | Maximum size of an OTLP request payload, as received and after decompression. Compatibility alias for `http_server.buffer_max_size`. See [Request size limits](#request-size-limits).         | 64 MiB      |
 | `encode_profiles_as_log`            | Encode profiles received as text and ingest them in the logging pipeline.                                                                                                                     | `true`      |
+| `grpc_max_frames`                   | Maximum number of gRPC messages in one `OTLP/GRPC` request. Must be a positive integer. See [gRPC message count limit](#grpc-message-count-limit).                                            | `1024`      |
 | `host`                              | The hostname.                                                                                                                                                                                 | `localhost` |
 | `http2`                             | Enable HTTP/2 protocol support for the OpenTelemetry receiver.                                                                                                                                | `true`      |
 | `http_server.max_connections`       | Maximum number of concurrent active HTTP connections. `0` means unlimited.                                                                                                                    | `0`         |
@@ -45,10 +46,12 @@ For a cross-plugin explanation of the shared listener settings, see
 | `net.accept_timeout`                | Set maximum time allowed to establish an incoming connection. This time includes the TLS handshake.                                                                                           | `10s`       |
 | `net.accept_timeout_log_error`      | On client accept timeout, specify if it should log an error. When disabled, the timeout is logged as a debug message.                                                                         | `true`      |
 | `net.backlog`                       | Set the backlog size for listening sockets.                                                                                                                                                   | `128`       |
-| `net.io_timeout`                    | Set maximum time a connection can stay idle.                                                                                                                                                  | `0s`        |
+| `net.io_timeout`                    | Set maximum time a connection can stay idle. If not set, or set to `0s`, `http_server.idle_timeout` applies.                                                                                  | `0s`        |
 | `net.keepalive`                     | Enable or disable keepalive support.                                                                                                                                                          | `true`      |
+| `net.max_connections`               | Set maximum number of connections for each listener worker. `0` turns off the limit. See [Networking](../../administration/networking.md#incoming-connection-limits).                         | `64`        |
 | `net.share_port`                    | Allow multiple plugins to bind to the same port.                                                                                                                                              | `false`     |
-| `oauth2.allowed_audience`           | Audience claim to enforce when validating incoming `OAuth 2.0` JSON Web Token (`JWT`) tokens.                                                                                                 | _none_      |
+| `oauth2.allow_any_audience`         | Accept tokens for any audience. Can't be combined with `oauth2.allowed_audience`. Logs a startup warning.                                                                                     | `false`     |
+| `oauth2.allowed_audience`           | Expected audience (`aud`) claim. Required when `oauth2.validate` is `true`, unless `oauth2.allow_any_audience` is `true`.                                                                     | _none_      |
 | `oauth2.allowed_clients`            | Authorized `client_id` or `azp` claim values. Can be specified multiple times.                                                                                                                | _none_      |
 | `oauth2.issuer`                     | Expected issuer (`iss`) claim for `OAuth 2.0` `JWT` validation.                                                                                                                               | _none_      |
 | `oauth2.jwks_buffer_max_size`       | Maximum `JWKS` response size, headers and body included, `4096` bytes to `16M`. Supported in v5.2 or later.                                                                                   | `1M`        |
@@ -88,6 +91,8 @@ For a cross-plugin explanation of the shared listener settings, see
 The `http_server.ingress_queue_event_limit` and
 `http_server.ingress_queue_byte_limit` settings matter only when
 `http_server.workers` is greater than `1`.
+
+If you configure any other `oauth2.*` setting, you must also set `oauth2.validate`, or Fluent Bit doesn't start. With an explicit `false`, the other settings aren't applied, and requests are accepted without a token. See [Incoming `OAuth 2.0` `JWT` validation settings](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#incoming-oauth-2.0-jwt-validation-settings).
 
 When `raw_traces` is set to `false` (default), the traces endpoint (`/v1/traces`) processes incoming trace data using the unified JSON parser with strict validation. The endpoint accepts both `protobuf` and `JSON` encoded payloads. When `raw_traces` is set to `true`, JSON payloads sent to the traces endpoint are packed and forwarded as a log message without processing, validation, or conversion to the Fluent Bit internal trace format. `raw_traces` doesn't apply to Protocol Buffers or gRPC payloads: they still go through the checks in [Request size limits](#request-size-limits), including the decode budget, and are decoded as traces.
 
@@ -163,6 +168,25 @@ In v5.1.4 or later, the plugin enforces the following limits on `OTLP/GRPC` requ
 - The combined size of all messages in a request, after decompression, can't exceed `buffer_max_size`.
 
 Messages compressed with `gzip`, `zstd`, or `snappy` (set by the `grpc-encoding` header) are decompressed in bounded steps, so a highly compressed payload is rejected as soon as its expanded size reaches the limit. Requests that exceed a limit are rejected with gRPC status `8 (RESOURCE_EXHAUSTED)` and the message `gRPC message size exceeds limit` or `expanded gRPC payload size exceeds limit`. Compressed messages that use any other `grpc-encoding` value are rejected with gRPC status `12 (UNIMPLEMENTED)`. Uncompressed messages aren't affected by the `grpc-encoding` value.
+
+### gRPC message count limit
+
+The plugin limits each `OTLP/GRPC` request to `grpc_max_frames` gRPC messages, `1024` by default. These are the length-prefixed messages in the request body, not HTTP/2 frames. A request with more messages is rejected with gRPC status `8 (RESOURCE_EXHAUSTED)` and the message `too many gRPC frames`, and none of its data is ingested. If an earlier message in the request exceeds another limit, that limit's error is returned instead.
+
+`grpc_max_frames` must be a whole number from `1` to `2147483647`. Otherwise, Fluent Bit logs `grpc_max_frames must be a positive integer` and fails to start. If the value is loaded by a hot reload, the reload is aborted and Fluent Bit exits.
+
+### Metrics decode limits
+
+The plugin applies two fixed limits when it decodes metrics sent as Protocol Buffers, over `OTLP/HTTP` or `OTLP/GRPC`. You can't change them, and they don't apply to JSON payloads.
+
+- Missing attributes: when a data point doesn't have an attribute that an earlier data point of the same metric has, Fluent Bit adds an empty label to it. A data point can have at most 128 of these empty labels. Data points without any attributes aren't checked, and the number of attributes that a data point has isn't limited.
+- Repeated resource data: Fluent Bit copies the resource and its schema URL for each scope after the first in a `ResourceMetrics` entry. The copies can add up to at most 2 MiB (2,097,152 bytes) in a payload.
+
+If a payload exceeds either limit, none of its metrics are ingested. `OTLP/HTTP` clients get a `400` response with the message `invalid request: deserialisation error`, and `OTLP/GRPC` clients get gRPC status `2 (UNKNOWN)` with the message `Serialization error.`. In a gRPC request with more than one message, the limits apply to each message, and metrics from earlier messages are still ingested.
+
+Fluent Bit logs the warning `non-success cmetrics opentelemetry decode result`, followed by `5` for missing attributes or `2` for repeated resource data. Other invalid payloads can also log `2`.
+
+To stay within the limits, use separate metrics for data points that have very different attributes, and send fewer scopes for each resource in a request.
 
 ## Get started
 

@@ -46,6 +46,12 @@ As of Fluent Bit 4.2, `--dry-run` performs full property validation in addition 
 [error] [config] dummy: unknown configuration property 'invalid_property_that_does_not_exist'.
 ```
 
+`--dry-run` also reports input and output settings that [can't be empty](configuring-fluent-bit/yaml/pipeline-section.md#empty-values) but have an empty value, including a value from an unset or empty environment variable. When its value is empty, a property that the plugin doesn't recognize is reported with this message instead of `unknown configuration property`:
+
+```text
+[error] [config] dummy: configuration property 'tag' has an empty value
+```
+
 ### Generate a YAML configuration with `--generate-config`
 
 Available in Fluent Bit version 5.2 and greater.

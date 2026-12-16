@@ -10,7 +10,7 @@ The tag drives the binary release process. Release binaries (containers and pack
 
 ## Fluent Bit v5.2
 
-Review [What's new in Fluent Bit v5.2](whats-new-in-fluent-bit-v5.md#fluent-bit-v52) before you upgrade to Fluent Bit `v5.2` from `5.1` or an earlier series.
+Review [What's new in Fluent Bit v5.2](whats-new-in-fluent-bit-v5.md#fluent-bit-v5.2) before you upgrade to Fluent Bit `v5.2` from `5.1` or an earlier series.
 
 ### Native log processing
 
@@ -43,7 +43,7 @@ Version `5.2.1` includes the following changes that can affect existing configur
 
 - YAML configuration files are combined with their included files before Fluent Bit reads them. A top-level `defaults` key is now reserved and must be a mapping, and an unquoted `<<` key is now a merge key. New limits apply to the combined files, such as 4,096 files and 65,536 YAML nodes, which large generated configurations can reach. On Linux and macOS, a relative wildcard include whose directory can't be read is now an error. See [Defaults](../administration/configuring-fluent-bit/yaml/defaults-section.md) and [Includes](../administration/configuring-fluent-bit/yaml/includes-section.md).
 - A YAML upstream file that defines more than one group still uses only the last group, but now logs a warning. If that last group defines no nodes, Fluent Bit fails to start, even if an earlier group defines nodes. See [Upstream servers](../administration/configuring-fluent-bit/yaml/upstream-servers-section.md).
-- The [Google Cloud Storage](../pipeline/outputs/gcs.md) output now adds the record timestamp to each record, including in Parquet files, in a field named `date` in ISO 8601 format by default. To keep the earlier output, set `json_date_key` to `false`.
+- The [Google Cloud Storage](../pipeline/outputs/gcs.md) output now adds the record timestamp to each record, including in Parquet files, in a field named `date` in ISO 8601 format by default. To keep the earlier output, set `json_date_key` to `false`. See [Record timestamp](../pipeline/outputs/gcs.md#record-timestamp).
 - The [Forward](../pipeline/inputs/forward.md) input rejects a compressed message whose data is corrupt or truncated, instead of ingesting the entries decoded before the error, and closes the connection without an acknowledgment.
 - The [Amazon S3](../pipeline/outputs/s3.md#throttling) output now supports `throttle`. If `throttle` was already on for an S3 output, a separate uploader now sends the buffered data, and `auto_retry_requests` has no effect. At shutdown, buffered data stays in `store_dir` for the next start instead of being uploaded, so put `store_dir` on persistent storage.
 - On Windows, Fluent Bit doesn't load certificates from the Windows store that are also in the `Disallowed` store. If the `Disallowed` store can't be opened, or a reload of the Windows store fails, new TLS connections that use the Windows store fail, even with `tls.verify` off. A plugin that sets `tls.windows.certstore_name` fails to start instead. See [Windows certificate store](../administration/transport-security.md#windows-certificate-store).
@@ -51,6 +51,39 @@ Version `5.2.1` includes the following changes that can affect existing configur
 - Fluent Bit sets its exit code after all plugins have shut down. A plugin that fails during shutdown can make Fluent Bit exit with a non-zero code after a normal stop, for example an Amazon S3 output with `throttle` on that can't save its upload state. A non-zero code from a pipeline that a hot reload replaced can carry over. See [Exit codes](../administration/troubleshooting.md#exit-codes).
 - The [MQTT](../pipeline/inputs/mqtt.md) input completes the QoS 2 handshake, refuses `SUBSCRIBE` requests, and closes the connection when a client sends a second `CONNECT`.
 - The [Kubernetes](../pipeline/filters/kubernetes.md#authorization-token) filter removes trailing line breaks from tokens read from `kube_token_file` or `kube_token_command`, and rejects a token that contains only line breaks.
+
+### Changes in Fluent Bit v5.2.2
+
+Version `5.2.2` adds new limits and checks that can stop Fluent Bit from starting, or reject connections and requests that earlier versions accepted. It also changes how some data is written.
+
+Check these settings before you upgrade, because they can stop Fluent Bit from starting:
+
+- Inputs that set `oauth2.validate` to `true` must also set `oauth2.allowed_audience`, or set `oauth2.allow_any_audience` to `true`. Set `oauth2.allowed_audience` to the `aud` value in the tokens your clients send. See [Incoming `OAuth 2.0` `JWT` validation settings](../administration/configuring-fluent-bit/yaml/pipeline-section.md#incoming-oauth-2.0-jwt-validation-settings).
+- An input that sets any other `oauth2.*` setting must also set `oauth2.validate`. Earlier versions started without it and accepted requests without a token. Set it to `true` to validate tokens, or to `false` to keep accepting requests without one.
+- An include pattern can have wildcards in at most four path components. See [Includes](../administration/configuring-fluent-bit/yaml/includes-section.md#limits-and-errors).
+- A regular expression can't be nested more than 255 levels deep. In a parsers file, a deeper expression stops Fluent Bit from starting. See [Regular expression nesting limit](../pipeline/parsers/regular-expression.md#regular-expression-nesting-limit).
+- On Windows, when `event_data_as_map` is on, the [Windows Event Log (winevtlog)](../pipeline/inputs/windows-event-log-winevtlog.md) input requires an `event_template_cache_size` of 65,536 or less.
+
+The following changes affect clients that send data to Fluent Bit:
+
+- Each listener accepts at most 64 connections at the same time by default, for each worker. Fluent Bit closes any further connections, and most inputs don't log it. This affects inputs that accept stream connections, such as [Forward](../pipeline/inputs/forward.md), [TCP](../pipeline/inputs/tcp.md), [Syslog](../pipeline/inputs/syslog.md), [MQTT](../pipeline/inputs/mqtt.md), and the HTTP-based inputs. If you expect more connections, raise `net.max_connections` before you upgrade, or set it to `0` to remove the limit. See [Incoming connection limits](../administration/networking.md#incoming-connection-limits).
+- Inputs that don't use the shared HTTP listener, such as Forward, TCP, Syslog, and MQTT, close connections that are idle for 10 minutes. When more than half of the connection limit is in use, they can close connections that are idle for 60 seconds. Earlier versions kept idle connections open. For clients that stay quiet longer, raise `net.io_timeout` and `net.max_connections`.
+- The [HTTP](../pipeline/inputs/http.md), [Splunk](../pipeline/inputs/splunk.md), [Elasticsearch](../pipeline/inputs/elasticsearch.md), and [Prometheus remote write](../pipeline/inputs/prometheus-remote-write.md) inputs limit a decompressed request body to four times `http_server.buffer_max_size`, which is `16M` by default. The earlier default was `100M`. Larger requests get a `413` response. To restore the earlier limit, set `http_server.max_decoded_body_size` to `100M`.
+- The HTTP, Splunk, and Elasticsearch inputs reject a request with more than 65,536 records or 1,048,576 JSON tokens with a `413` response. An Elasticsearch `index` or `create` operation counts as two records, so the limit is 32,768 of these operations. The HTTP input also rejects URL-encoded forms with more than 16,384 fields. Send smaller batches, or raise `parser.max_records`, `parser.max_json_tokens`, or `parser.max_form_fields`.
+- When `enable_health_endpoint` is on, the HTTP input responds with `400` to `GET /health` requests that have a body. Earlier versions responded with `200`. Send health checks without a body.
+- The Prometheus remote write input limits the memory used to decode a request, and responds with `400` to a request that exceeds it, without logging anything. The limit is fixed. With 10 short labels and one sample for each series, a request can have about 15,000 series. If your requests are larger, send fewer samples in each one.
+- The [OpenTelemetry](../pipeline/inputs/opentelemetry.md) input applies two fixed limits to Protocol Buffers metrics, and responds with `400` over HTTP when a request exceeds one. A data point can lack at most 128 of the attribute keys that its metric's other points use. Resource attributes that repeat for each scope can add up to at most 2 MiB of copies.
+- The OpenTelemetry input rejects an `OTLP/GRPC` request that contains more than 1,024 gRPC messages. To accept more, raise `grpc_max_frames`. See [gRPC message count limit](../pipeline/inputs/opentelemetry.md#grpc-message-count-limit).
+- HTTP-based inputs close the connection, without a response, for an HTTP/1 request that has a `Transfer-Encoding` value other than `chunked`, or that has both `Transfer-Encoding` and `Content-Length` headers. See [Request body framing](../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-body-framing).
+
+The following changes affect the data that Fluent Bit writes or sends:
+
+- The [Elasticsearch](../pipeline/outputs/elasticsearch.md#index-name-formatting) and [OpenSearch](../pipeline/outputs/opensearch.md#index-name-formatting) outputs drop a chunk, without retrying it, when a formatted index name is longer than 255 bytes. Check long `index` and `logstash_prefix` values, and prefixes that come from record keys.
+- `NaN` and infinite values are always written as `null` in JSON, and `json.convert_nan_to_null` has no effect. Earlier versions could write `nan`, `inf`, and `-inf`, which aren't valid JSON.
+- The [content modifier](../pipeline/processors/content-modifier.md) processor's `convert` action writes floating-point numbers as strings in their shortest form. For example, the number `3.3` becomes `3.3` instead of `3.2999999999999998`.
+- The [Multiline](../pipeline/filters/multiline-stacktrace.md#partial-message-limits) filter, in `partial_message` mode, splits a message that exceeds `multiline_buffer_limit`, `2MB` by default, into several records. It also joins at most 1,024 messages at the same time. To change the limits, set `multiline_buffer_limit` in the `service` section and `partial_message.max_pending` in the filter.
+- The [Plot](../pipeline/outputs/plot.md#default-filename) output, when `file` isn't set, replaces `/` and a leading `.` in the tag with `_` to create the filename. If other tools read these files, update their paths.
+- When the [Amazon S3](../pipeline/outputs/s3.md#requests-to-pre-signed-urls) output uses `authorization_endpoint_url`, it requests the URL to cancel a multipart upload from `/multipart_abort_presigned_url/` instead of `/multipart_upload_presigned_url/`. Make sure that your authorization endpoint serves this route.
 
 ## Fluent Bit v5.1
 

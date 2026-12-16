@@ -18,26 +18,28 @@ The table below includes both:
 For a cross-plugin explanation of the shared listener settings, see
 [Shared HTTP listener settings for inputs](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#shared-http-listener-settings-for-inputs).
 
-| Key                       | Description                                                                                                                                                        | Default         |
-|---------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------|
-| `add_remote_addr`         | Inject a remote address field into the record, using the `X-Forwarded-For` header or the connection address as the value.                                          | `false`         |
-| `buffer_chunk_size`       | Set the chunk size for incoming JSON messages. These chunks are then stored and managed in the space available by `buffer_max_size`. Compatibility alias for `http_server.buffer_chunk_size`. | `512K`          |
-| `buffer_max_size`         | Set the maximum buffer size to receive a JSON message. Compatibility alias for `http_server.buffer_max_size`.                                                      | `4M`            |
-| `http2`                   | Enable HTTP/2 support. Compatibility alias for `http_server.http2`.                                                                                                | `true`          |
-| `http_server.max_connections` | Maximum number of concurrent active HTTP connections. `0` means unlimited.                                                                                 | `0`             |
-| `http_server.workers`     | Number of HTTP listener worker threads.                                                                                                                            | `1`             |
-| `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1`.                                          | `8192`          |
-| `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1`.                                                | `256M`          |
-| `http_server.max_decoded_body_size` | Maximum size of a request body after automatic decompression, independently of `buffer_max_size`. `0` uses the default. Introduced in v5.2. See [Request body decompression](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-body-decompression). | `100M`          |
-| `listen`                  | The address to listen on.                                                                                                                                          | `0.0.0.0`       |
-| `port`                    | The port for Fluent Bit to listen on.                                                                                                                              | `8088`          |
-| `remote_addr_key`         | Record key name used to store the remote address when `add_remote_addr` is enabled.                                                                                | `remote_addr`   |
-| `splunk_token`            | Specify a Splunk token for HTTP HEC authentication. If multiple tokens are specified (with commas and no spaces), usage will be divided across each of the tokens. | _none_          |
-| `splunk_token_key`        | Set a record key for storing the Splunk token for HTTP HEC. Use only when `store_token_in_metadata` is `false`.                                                    | `@splunk_token` |
-| `store_token_in_metadata` | Store Splunk HEC tokens in the Fluent Bit metadata. If set to `false`, they will be stored as key-value pairs in the record data.                                  | `true`          |
-| `success_header`          | Add an HTTP header key/value pair on success. Multiple headers can be set.                                                                                         | _none_          |
-| `tag_key`                 | Specify the key name to overwrite a tag. If set, the tag will be overwritten by a value of the key.                                                                | _none_          |
-| `threaded`                | Indicates whether to run this input in its own [thread](../../administration/multithreading.md#inputs).                                                            | `false`         |
+| Key | Description | Default |
+| --- | --- | --- |
+| `add_remote_addr` | Inject a remote address field into the record, using the `X-Forwarded-For` header or the connection address as the value. | `false` |
+| `buffer_chunk_size` | Set the chunk size for incoming JSON messages. These chunks are then stored and managed in the space available by `buffer_max_size`. Compatibility alias for `http_server.buffer_chunk_size`. | `512K` |
+| `buffer_max_size` | Set the maximum buffer size to receive a JSON message. Compatibility alias for `http_server.buffer_max_size`. | `4M` |
+| `http2` | Enable HTTP/2 support. Compatibility alias for `http_server.http2`. | `true` |
+| `http_server.max_connections` | Maximum number of concurrent active HTTP connections. `0` means unlimited. | `0` |
+| `http_server.workers` | Number of HTTP listener worker threads. | `1` |
+| `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1`. | `8192` |
+| `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1`. | `256M` |
+| `http_server.max_decoded_body_size` | Maximum size of a request body after decompression. Defaults to four times `buffer_max_size`. `0` selects `100M`. Introduced in v5.2. See [Request body decompression](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-body-decompression). | `16M` |
+| `listen` | The address to listen on. | `0.0.0.0` |
+| `parser.max_json_tokens` | Maximum number of JSON tokens in a request. See [Request parser limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-parser-limits). | `1MiB` |
+| `parser.max_records` | Maximum number of records in a request. See [Request parser limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-parser-limits). | `64KiB` |
+| `port` | The port for Fluent Bit to listen on. | `8088` |
+| `remote_addr_key` | Record key name used to store the remote address when `add_remote_addr` is enabled. | `remote_addr` |
+| `splunk_token` | Specify a Splunk token for HTTP HEC authentication. If multiple tokens are specified (with commas and no spaces), usage will be divided across each of the tokens. | _none_ |
+| `splunk_token_key` | Set a record key for storing the Splunk token for HTTP HEC. Use only when `store_token_in_metadata` is `false`. | `@splunk_token` |
+| `store_token_in_metadata` | Store Splunk HEC tokens in the Fluent Bit metadata. If set to `false`, they will be stored as key-value pairs in the record data. | `true` |
+| `success_header` | Add an HTTP header key/value pair on success. Multiple headers can be set. | _none_ |
+| `tag_key` | Specify the key name to overwrite a tag. If set, the tag will be overwritten by a value of the key. | _none_ |
+| `threaded` | Indicates whether to run this input in its own [thread](../../administration/multithreading.md#inputs). | `false` |
 
 The `http_server.ingress_queue_event_limit` and
 `http_server.ingress_queue_byte_limit` settings matter only when
@@ -138,6 +140,14 @@ pipeline:
 
 {% endtab %}
 {% endtabs %}
+
+Clients send the token in an `Authorization: Splunk <token>` header. When `splunk_token` is set, Fluent Bit checks the token before it decompresses the request body, and rejects a request that fails the check with one of these responses:
+
+- `401` with `{"text":"Token is required","code":2}`: the request has no `Authorization` header.
+- `401` with `{"text":"Invalid authorization","code":3}`: the header doesn't have the `Splunk <token>` form.
+- `403` with `{"text":"Invalid token","code":4}`: the token doesn't match any configured token.
+
+`GET` requests to `/services/collector/health` don't need a token and return `200` with `{"text":"Success","code":200}`. Other `GET` requests return `400`.
 
 ### Add a remote address field
 
