@@ -362,6 +362,8 @@ Output plugins that support outgoing `OAuth 2.0` authentication can expose the f
 | `oauth2.scope` | Optional scope parameter. | _none_ |
 | `oauth2.audience` | Optional audience parameter. | _none_ |
 | `oauth2.resource` | Optional resource parameter. | _none_ |
+| `oauth2.authorization_details` | Optional JSON string sent as the `authorization_details` parameter ([RFC 9396](https://www.rfc-editor.org/rfc/rfc9396)) in `OAuth 2.0` token requests. Fluent Bit doesn't validate the JSON. Can't be used with `oauth2.authorization_details_file`: if both are set, the output fails to start. | _none_ |
+| `oauth2.authorization_details_file` | Path to a file that contains the `authorization_details` JSON. Fluent Bit reads the file once at startup, trims leading and trailing whitespace, and reuses the value for every token refresh. Fluent Bit doesn't validate the JSON. The output fails to start if the file can't be read or is empty. Can't be used with `oauth2.authorization_details`: if both are set, the output fails to start. | _none_ |
 | `oauth2.auth_method` | Client authentication method. Supported values: `basic`, `post`, `private_key_jwt`. | `basic` |
 | `oauth2.jwt_key_file` | PEM private key file used with `private_key_jwt`. | _none_ |
 | `oauth2.jwt_cert_file` | Certificate file used to derive the `kid` or `x5t` header value for `private_key_jwt`. | _none_ |
@@ -381,11 +383,31 @@ Fluent Bit accepts a token response only when it has the HTTP status `200` and a
 - `token_type`: the type of the token. Fluent Bit requires this key, but always sends the token with the `Bearer` scheme.
 - `expires_in`: the lifetime of the token in seconds, as a JSON number without a decimal point or exponent, such as `3600`, or as a string of digits, such as `"3600"`. A value such as `3600.0` or `36e2` is rejected. The value can't be greater than `315360000`, which is 10 years.
 
-Fluent Bit parses at most 32 JSON elements in the body. The object itself, each key, and each value count as one element, including keys and values inside nested objects and arrays. A body with only top-level keys, and no objects or arrays as values, can have up to 15 keys.
+Fluent Bit reads the token response, including HTTP headers and body, into a buffer of up to 64 KiB. Only keys of the top-level object are used, so nested objects and arrays, such as the `authorization_details` that some authorization servers return, don't affect which keys are read. Apart from the buffer size, there's no limit on the number of JSON elements in the body.
 
 Fluent Bit treats a token as valid for 90% of its `expires_in` value, and requests a new token `oauth2.refresh_skew_seconds` before that time. The 90% value must be greater than `oauth2.refresh_skew_seconds`. With the default of `60` seconds, `expires_in` must be at least `67`. If you set `oauth2.refresh_skew_seconds` to `0` or less, Fluent Bit uses `60`. If a key appears more than once, Fluent Bit uses the last value. Each `expires_in` value must still meet these requirements.
 
-When Fluent Bit rejects a token response, the output doesn't send the records and retries the flush, as set by the output's `retry_limit` setting. If the body isn't valid JSON or is too large to parse, Fluent Bit logs `[oauth2] cannot parse payload`. If the body isn't a JSON object, it logs `[oauth2] invalid JSON response`. For other rejections, such as a missing key or an HTTP status other than `200`, Fluent Bit doesn't log the reason. The HTTP output and the OpenTelemetry output over HTTP/1.1 log `could not flush records to <host>:<port> (http_do=-1)`. When the OpenTelemetry output uses HTTP/2 or gRPC, it logs `failed to obtain oauth2 access token`.
+When Fluent Bit rejects a token response, the output doesn't send the records and retries the flush, as set by the output's `retry_limit` setting. If the response is larger than the 64 KiB buffer, the HTTP client stops reading before Fluent Bit parses the body, and Fluent Bit logs `[http_client] cannot increase buffer` and `[oauth2] cannot issue request, http_do=-1`. If the body isn't valid JSON, Fluent Bit logs `[oauth2] cannot parse payload`. If the body isn't a JSON object, it logs `[oauth2] invalid JSON response`. For other rejections, such as a missing key or an HTTP status other than `200`, Fluent Bit doesn't log the reason. The HTTP output and the OpenTelemetry output over HTTP/1.1 log `could not flush records to <host>:<port> (http_do=-1)`. When the OpenTelemetry output uses HTTP/2 or gRPC, it logs `failed to obtain oauth2 access token`.
+
+#### Authorization details
+
+The following example requests a token scoped by `authorization_details` that are read from a file:
+
+```yaml
+pipeline:
+  outputs:
+    - name: http
+      match: '*'
+      host: ingest.example.com
+      port: 443
+      tls: on
+      oauth2.enable: true
+      oauth2.token_url: https://auth.example.com/oauth2/token
+      oauth2.client_id: ${CLIENT_ID}
+      oauth2.client_secret: ${CLIENT_SECRET}
+      oauth2.scope: ingest
+      oauth2.authorization_details_file: /etc/fluent-bit/authorization-details.json
+```
 
 ### Example output configuration
 
