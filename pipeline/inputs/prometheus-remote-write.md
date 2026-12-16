@@ -41,6 +41,14 @@ The `http_server.ingress_queue_event_limit` and
 `http_server.ingress_queue_byte_limit` settings matter only when
 `http_server.workers` is greater than `1`.
 
+## Decode limit
+
+Fluent Bit limits the estimated memory used to decode each request to 64,000,000 bytes. You can't change this limit, and it's separate from `http_server.max_decoded_body_size`.
+
+Labels and samples need more memory after decoding than they take up in the request, so a request can reach this limit when its decompressed body is only a few megabytes. For example, a request in which each series has 10 short labels and one sample reaches it at about 15,000 series.
+
+Fluent Bit rejects a request that exceeds the limit with a `400` response and the message `error: invalid request`. It doesn't ingest any metrics from the request, and it doesn't log a message. If this happens, send fewer series in each request. In Prometheus, lower `max_samples_per_send` in the `queue_config` section of the remote write configuration.
+
 ## Configuration file
 
 The following examples are sample configuration files for this input plugin:
