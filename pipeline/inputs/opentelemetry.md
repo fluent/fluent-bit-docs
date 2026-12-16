@@ -92,6 +92,8 @@ The `http_server.ingress_queue_event_limit` and
 `http_server.ingress_queue_byte_limit` settings matter only when
 `http_server.workers` is greater than `1`.
 
+If you configure any other `oauth2.*` setting, you must also set `oauth2.validate`, or Fluent Bit doesn't start. With an explicit `false`, the other settings aren't applied, and requests are accepted without a token. See [Incoming `OAuth 2.0` `JWT` validation settings](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#incoming-oauth-2.0-jwt-validation-settings).
+
 When `raw_traces` is set to `false` (default), the traces endpoint (`/v1/traces`) processes incoming trace data using the unified JSON parser with strict validation. The endpoint accepts both `protobuf` and `JSON` encoded payloads. When `raw_traces` is set to `true`, JSON payloads sent to the traces endpoint are packed and forwarded as a log message without processing, validation, or conversion to the Fluent Bit internal trace format. `raw_traces` doesn't apply to Protocol Buffers or gRPC payloads: they still go through the checks in [Request size limits](#request-size-limits), including the decode budget, and are decoded as traces.
 
 ### HTTP workers

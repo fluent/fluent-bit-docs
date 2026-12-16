@@ -275,13 +275,20 @@ The HTTP-based input plugins that support bearer token validation share the foll
 | `oauth2.jwks_buffer_max_size` | Maximum size of the `JWKS` HTTP response, including headers and body. Must be between `4096` bytes and `16M`. Uses [unit sizes](../../configuring-fluent-bit.md#unit-sizes). Supported in v5.2 or later. | `1M` |
 | `oauth2.jwks_response_timeout` | Time limit for receiving the `JWKS` HTTP response after the request is sent. Must be between `1s` and `300s`. Supported in v5.2 or later. See [`JWKS` fetch limits](#jwks-fetch-limits). | `30s` |
 
+These settings apply only when `oauth2.validate` is `true`. If you configure any other `oauth2.*` setting and leave out `oauth2.validate`, Fluent Bit doesn't start. It logs an error that names one of the settings, such as `'oauth2.issuer' is set but oauth2.validate is not enabled`. To fix it, do one of the following:
+
+- To validate tokens, set `oauth2.validate` to `true`.
+- To accept requests without a token, remove the `oauth2.*` settings, or keep them and set `oauth2.validate` to `false`. With an explicit `false`, Fluent Bit starts and logs a warning that the other settings aren't applied.
+
+The `--dry-run` option detects a missing `oauth2.validate`. If the new configuration for a [hot reload](../../hot-reload.md) leaves it out, the reload is halted and the previous pipeline keeps running.
+
 When validation is enabled, requests without a valid `Authorization: Bearer <token>` header are rejected. On the `http` input, `GET /health` requests are exempt when `enable_health_endpoint` is enabled.
 
 When validation is enabled, set either `oauth2.allowed_audience` or `oauth2.allow_any_audience`, but not both. Otherwise, the input fails to start, so Fluent Bit doesn't start. It logs `oauth2.validate requires a non-empty oauth2.allowed_audience` or `configure only one of oauth2.allowed_audience and oauth2.allow_any_audience`, followed by `unable to create oauth2 jwt context`. An empty `oauth2.allowed_audience` value, including an environment variable that resolves to an empty string, stops startup with `configuration property 'oauth2.allowed_audience' has an empty value` instead.
 
 Tokens without an `aud` claim are always rejected. An `aud` claim that's an empty array, that isn't a string or an array, or whose first array element isn't a string is treated as missing. Fluent Bit logs a missing `aud` claim as `OAuth2 validation failed: missing aud claim (rejecting request with 401)` at the `error` level. With `oauth2.allowed_audience`, a token whose `aud` doesn't match is also rejected. Fluent Bit logs it as `OAuth2 validation failed: invalid argument (rejecting request with 401)` at the `error` level, the same message as for some other failed checks, and logs the `Audience mismatch` detail only at the `debug` level. With `oauth2.allow_any_audience` set to `true`, Fluent Bit accepts tokens issued for other services if they pass the other checks, and logs `oauth2.allow_any_audience is enabled; tokens for other audiences may be accepted` at startup. Set `oauth2.allowed_audience` to the `aud` value that your token issuer puts in tokens meant for this input. Enable `oauth2.allow_any_audience` only if you trust every token that the issuer signs, for any service.
 
-These settings are checked when the input starts. During a [hot reload](../../hot-reload.md), the previous pipeline has already stopped when they're checked, so an audience setting that's not set or that conflicts aborts the reload, and Fluent Bit exits. The `--dry-run` option doesn't detect these cases. It does detect an empty `oauth2.allowed_audience` value, and a hot reload with one is halted while the previous pipeline keeps running.
+The audience settings are checked when the input starts. During a [hot reload](../../hot-reload.md), the previous pipeline has already stopped when they're checked, so an audience setting that's not set or that conflicts aborts the reload, and Fluent Bit exits. The `--dry-run` option doesn't detect these cases. It does detect an empty `oauth2.allowed_audience` value, and a hot reload with one is halted while the previous pipeline keeps running.
 
 #### `JWKS` fetch limits
 
