@@ -31,6 +31,8 @@ For a cross-plugin explanation of the shared listener settings, see
 | `http_server.max_decoded_body_size` | Maximum size of a request body after decompression. Defaults to four times `buffer_max_size`. `0` selects `100M`. Introduced in v5.2. See [Request body decompression](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-body-decompression).       | `16M`         |
 | `listen`              | The address to listen on.                                                                                                                                | `0.0.0.0`     |
 | `meta_key`          | Specify a key name for meta information.                                                                                                 | `@meta`       |
+| `parser.max_json_tokens` | Maximum number of JSON tokens in a request. See [Request parser limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-parser-limits). | `1MiB`        |
+| `parser.max_records` | Maximum number of records in a request. See [Request parser limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-parser-limits). | `64KiB`       |
 | `port`              | The port for Fluent Bit to listen on.                                                                                                    | `9200`        |
 | `tag_key`           | Specify a key name for extracting as a tag.                                                                                              | `NULL`        |
 | `threaded`          | Indicates whether to run this input in its own [thread](../../administration/multithreading.md#inputs).                                  | `false`       |
