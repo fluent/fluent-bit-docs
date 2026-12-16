@@ -265,13 +265,13 @@ The `http`, `elasticsearch`, and `splunk` inputs limit how much content they par
 
 | Key | Description | Inputs | Default |
 | --- | ----------- | ------ | ------- |
-| `parser.max_json_tokens` | Set the maximum number of JSON tokens in a request. Each object, array, key, and value counts as one token, including nested ones. For example, `{"a":1,"b":2}` has five tokens. Values higher than `16MiB` have the same effect as `16MiB`. | `http`, `elasticsearch`, `splunk` | `1MiB` |
+| `parser.max_json_tokens` | Set the maximum number of JSON tokens in a request. Each object, array, key, and value counts as one token, including nested ones. For example, `{"a":1,"b":2}` has five tokens. The highest effective limit is `16MiB`, even if you set a higher value. | `http`, `elasticsearch`, `splunk` | `1MiB` |
 | `parser.max_records` | Set the maximum number of records in a JSON request. Each element of a top-level array counts as one record, and so does each top-level object outside an array. | `http`, `elasticsearch`, `splunk` | `64KiB` |
 | `parser.max_form_fields` | Set the maximum number of fields, separated by `&`, in an `application/x-www-form-urlencoded` request. A trailing `&` counts as an extra field. | `http` | `16KiB` |
 
 The values are counts, not sizes in bytes. The suffixes are binary multipliers: `K`, `KB`, and `KiB` all mean 1,024, and `M` and `G` scale the same way. The default `parser.max_records` value, `64KiB`, is 65,536 records. Values must be positive whole numbers up to `2147483647`, and these limits can't be turned off. With an invalid value, Fluent Bit doesn't start, and logs an error such as `parser.max_records must be a positive count up to 2147483647`.
 
-When a request exceeds a limit, the input responds with `413` and discards the whole request, including the records within the limit. The `splunk` input also logs the warning `JSON payload exceeds the parser limits, skipping`. The `http` and `elasticsearch` inputs don't log a message.
+When a request exceeds a limit, the input responds with `413` and discards the whole request, including the records within the limit. The `splunk` input also logs the warning `JSON payload exceeds the parser limits, skipping`. The `http` and `elasticsearch` inputs don't log a message. The exception is a `parser.max_json_tokens` value of exactly `2147483647`. With that value, all three inputs respond to a request that has more than `16MiB` tokens with `400` instead of `413`, and log the warning `invalid JSON message, skipping`.
 
 In the `elasticsearch` input, each action line and each document counts as one record. An `index` or `create` operation has both, so the default limit allows 32,768 of these operations in a request. In the `splunk` input, the limits apply only to JSON events. They don't apply to the raw endpoints, such as `/services/collector/raw`, or to requests with the `text/plain` content type.
 
