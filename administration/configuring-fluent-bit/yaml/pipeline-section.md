@@ -259,6 +259,58 @@ The `splunk`, `elasticsearch`, and `prometheus_remote_write` inputs also check e
 
 These checks don't reduce how much Fluent Bit reads: it receives each whole request before it checks it, so `http_server.buffer_max_size` still limits a request that's rejected.
 
+#### Request parser limits
+
+The `http`, `elasticsearch`, and `splunk` inputs limit how much content they parse from a single request. These limits apply in addition to the size limits, so a request that's smaller than `http_server.buffer_max_size` can still exceed them.
+
+| Key | Description | Inputs | Default |
+| --- | ----------- | ------ | ------- |
+| `parser.max_json_tokens` | Set the maximum number of JSON tokens in a request. Each object, array, key, and value counts as one token, including nested ones. For example, `{"a":1,"b":2}` has five tokens. Values higher than `16MiB` have the same effect as `16MiB`. | `http`, `elasticsearch`, `splunk` | `1MiB` |
+| `parser.max_records` | Set the maximum number of records in a JSON request. Each element of a top-level array counts as one record, and so does each top-level object outside an array. | `http`, `elasticsearch`, `splunk` | `64KiB` |
+| `parser.max_form_fields` | Set the maximum number of fields, separated by `&`, in an `application/x-www-form-urlencoded` request. A trailing `&` counts as an extra field. | `http` | `16KiB` |
+
+The values are counts, not sizes in bytes. The suffixes are binary multipliers: `K`, `KB`, and `KiB` all mean 1,024, and `M` and `G` scale the same way. The default `parser.max_records` value, `64KiB`, is 65,536 records. Values must be positive whole numbers up to `2147483647`, and these limits can't be turned off. With an invalid value, Fluent Bit doesn't start, and logs an error such as `parser.max_records must be a positive count up to 2147483647`.
+
+When a request exceeds a limit, the input responds with `413` and discards the whole request, including the records within the limit. The `splunk` input also logs the warning `JSON payload exceeds the parser limits, skipping`. The `http` and `elasticsearch` inputs don't log a message.
+
+In the `elasticsearch` input, each action line and each document counts as one record. An `index` or `create` operation has both, so the default limit allows 32,768 of these operations in a request. In the `splunk` input, the limits apply only to JSON events. They don't apply to the raw endpoints, such as `/services/collector/raw`, or to requests with the `text/plain` content type.
+
+If your clients send larger batches, reduce the batch size in the client or raise the limits. The following example raises the record and token limits for an `elasticsearch` input:
+
+{% tabs %}
+{% tab title="fluent-bit.yaml" %}
+
+```yaml
+pipeline:
+  inputs:
+    - name: elasticsearch
+      port: 9200
+      parser.max_records: 128KiB
+      parser.max_json_tokens: 4MiB
+
+  outputs:
+    - name: stdout
+      match: '*'
+```
+
+{% endtab %}
+{% tab title="fluent-bit.conf" %}
+
+```text
+[INPUT]
+  Name                    elasticsearch
+  Port                    9200
+  Parser.Max_Records      128KiB
+  Parser.Max_Json_Tokens  4MiB
+
+[OUTPUT]
+  Name   stdout
+  Match  *
+```
+
+{% endtab %}
+{% endtabs %}
+
 ### Incoming `OAuth 2.0` `JWT` validation settings
 
 The HTTP-based input plugins that support bearer token validation share the following `oauth2.*` settings:
