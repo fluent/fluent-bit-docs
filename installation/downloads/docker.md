@@ -42,6 +42,8 @@ The following table describes the Linux container tags that are available on Doc
 
 | Tags | Manifest Architectures | Description |
 | ------------ | ------------------------- | -------------------------------------------------------------- |
+| 5.2.2-debug | amd64, arm64, arm/v7 | Debug images |
+| 5.2.2 | amd64, arm64, arm/v7 | Release [v5.2.2](https://fluentbit.io/announcements/v5.2.2/) |
 | 5.2.1-debug | amd64, arm64, arm/v7 | Debug images |
 | 5.2.1 | amd64, arm64, arm/v7 | Release [v5.2.1](https://fluentbit.io/announcements/v5.2.1/) |
 | 5.2.0-debug | amd64, arm64, arm/v7 | Debug images |
