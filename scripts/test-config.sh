@@ -32,6 +32,8 @@ SUPPRESSED_FILES=(
     "pipeline/outputs/kafka-rest-proxy.md"
     # Skip the examples for contribution.
     "CONTRIBUTING.md"
+    # The s3tables output plugin is not available in a released container image yet. Remove this suppression once it is.
+    "pipeline/outputs/s3tables.md"
     # Requires the WASM filter to be built and loaded.
     "pipeline/filters/wasm.md"
     "development/wasm-filter-plugins.md"
