@@ -194,13 +194,11 @@ plugin-specific behavior.
 | `http_server.http1_max_header_size` | Set the maximum size of an HTTP/1 request line and headers, including the line-ending characters. Uses binary units: `K`, `KB`, and `KiB` all mean 1,024 bytes, and `M`/`G` scale the same way. `0` selects the default. The `http_server.buffer_max_size` limit still applies. Supported in v5.2 or later. See [Request header limits](#request-header-limits). | `32KiB` |
 | `http_server.max_connections` | Set the maximum number of concurrent active HTTP connections, counted across all workers. `0` means unlimited. The separate `net.max_connections` limit also applies, `64` connections for each listener worker by default. See [Incoming connection limits](../../networking.md#incoming-connection-limits). | `0` |
 | `http_server.workers` | Set the number of HTTP listener worker threads. | `1` |
-| `http_server.ingress_queue_event_limit` | Set the maximum number of deferred ingress queue entries. This setting applies only when `http_server.workers` is greater than `1`. | `8192` |
-| `http_server.ingress_queue_byte_limit` | Set the maximum size of the deferred ingress queue. This setting applies only when `http_server.workers` is greater than `1`. | `256M` |
+| `http_server.ingress_queue_event_limit` | Set the maximum number of deferred ingress queue entries. This setting applies only when the deferred ingress queue is used. See the note after this table. | `8192` |
+| `http_server.ingress_queue_byte_limit` | Set the maximum size of the deferred ingress queue. This setting applies only when the deferred ingress queue is used. See the note after this table. | `256M` |
 | `http_server.idle_timeout` | Maximum time an idle accepted HTTP connection is kept open. Connections that remain idle beyond this duration are closed. Set to `0` to disable. Accepts time values such as `10s` or `1m`. If the input sets `net.io_timeout` to a value greater than `0s`, that value applies instead. | `10s` |
 
-When `http_server.workers` is `1`, Fluent Bit does not use the deferred
-ingress queue, so the two `http_server.ingress_queue_*` settings have no
-effect.
+Fluent Bit uses the deferred ingress queue when `http_server.workers` is greater than `1`, and on the `http` and `opentelemetry` inputs when `oauth2.validate` is `true`, whatever the number of workers. Otherwise, the two `http_server.ingress_queue_*` settings have no effect.
 
 For backward compatibility, some plugins also accept the legacy aliases `http2`, `buffer_max_size`, `buffer_chunk_size`, `max_connections`, and `workers`. The other `http_server.*` keys, such as `http_server.http1_max_header_size`, have no alias and must use the full name.
 
@@ -267,16 +265,16 @@ The HTTP-based input plugins that support bearer token validation share the foll
 | --- | ----------- | ------- |
 | `oauth2.validate` | Enable `OAuth 2.0` `JWT` validation for incoming requests. | `false` |
 | `oauth2.issuer` | Expected issuer (`iss`) claim. Required when `oauth2.validate` is `true`. | _none_ |
-| `oauth2.jwks_url` | Signing key URL. Required for validation. Use HTTPS. HTTP logs warnings. See [JWKS endpoint security](#jwks-endpoint-security). | _none_ |
+| `oauth2.jwks_url` | `JWKS` endpoint URL used to fetch public keys for token validation. Required when `oauth2.validate` is `true`. Must use HTTPS or HTTP. An HTTP URL logs a warning. See [`JWKS` endpoint security](#jwks-endpoint-security). | _none_ |
 | `oauth2.allowed_audience` | Expected audience (`aud`) claim. Required when `oauth2.validate` is `true`, unless `oauth2.allow_any_audience` is `true`. A token's `aud` value, or one of the strings in its `aud` array, must match it exactly. | _none_ |
 | `oauth2.allow_any_audience` | Accept tokens for any audience instead of checking `oauth2.allowed_audience`. Can't be combined with `oauth2.allowed_audience`. Fluent Bit logs a warning at startup when it's enabled. | `false` |
 | `oauth2.allowed_clients` | Authorized `client_id` or `azp` claim values. This key can be specified multiple times. | _none_ |
 | `oauth2.jwks_refresh_interval` | Seconds after a fetch before the next request that needs validation refetches `JWKS` keys. Keys aren't refreshed in the background. | `300` |
 | `oauth2.jwks_buffer_max_size` | Maximum size of the `JWKS` HTTP response, including headers and body. Must be between `4096` bytes and `16M`. Uses [unit sizes](../../configuring-fluent-bit.md#unit-sizes). Supported in v5.2 or later. | `1M` |
-| `oauth2.jwks_ca_file` | PEM bundle of trusted certificate authorities for the HTTPS endpoint. Use either this setting or `oauth2.jwks_ca_path`. | _none_ |
-| `oauth2.jwks_ca_path` | OpenSSL hashed directory of trusted certificates for the HTTPS endpoint. Use either this setting or `oauth2.jwks_ca_file`. | _none_ |
-| `oauth2.jwks_key_thumbprint` | Restrict validation to one RSA signing key by its SHA-256 JWK thumbprint, encoded as unpadded base64url. | _none_ |
-| `oauth2.jwks_max_stale` | How long to allow cached keys after the cache expires if a refresh is in progress or fails. `0` disables stale key use. | `0` |
+| `oauth2.jwks_ca_file` | PEM bundle of trusted certificate authorities for an HTTPS `oauth2.jwks_url`. Can't be combined with `oauth2.jwks_ca_path`. | _none_ |
+| `oauth2.jwks_ca_path` | Existing OpenSSL hashed directory of trusted certificates for an HTTPS `oauth2.jwks_url`. Can't be combined with `oauth2.jwks_ca_file`. | _none_ |
+| `oauth2.jwks_key_thumbprint` | Restrict validation to one RSA signing key by its SHA-256 JWK thumbprint, encoded as unpadded base64url, which is 43 characters long. | _none_ |
+| `oauth2.jwks_max_stale` | How long to allow cached keys after the cache expires if a refresh is in progress or fails. Whole seconds, optionally followed by `s`, `m`, `h`, or `d`. `0` disables stale key use. | `0` |
 | `oauth2.jwks_response_timeout` | Time limit for receiving the `JWKS` HTTP response after the request is sent. Must be between `1s` and `300s`. Supported in v5.2 or later. See [`JWKS` fetch limits](#jwks-fetch-limits). | `30s` |
 
 When validation is enabled, requests without a valid `Authorization: Bearer <token>` header are rejected. On the `http` input, `GET /health` requests are exempt when `enable_health_endpoint` is enabled.
@@ -285,33 +283,35 @@ When validation is enabled, set either `oauth2.allowed_audience` or `oauth2.allo
 
 Tokens without an `aud` claim are always rejected. An `aud` claim that's an empty array, that isn't a string or an array, or whose first array element isn't a string is treated as missing. Fluent Bit logs a missing `aud` claim as `OAuth2 validation failed: missing aud claim (rejecting request with 401)` at the `error` level. With `oauth2.allowed_audience`, a token whose `aud` doesn't match is also rejected. Fluent Bit logs it as `OAuth2 validation failed: invalid argument (rejecting request with 401)` at the `error` level, the same message as for some other failed checks, and logs the `Audience mismatch` detail only at the `debug` level. With `oauth2.allow_any_audience` set to `true`, Fluent Bit accepts tokens issued for other services if they pass the other checks, and logs `oauth2.allow_any_audience is enabled; tokens for other audiences may be accepted` at startup. Set `oauth2.allowed_audience` to the `aud` value that your token issuer puts in tokens meant for this input. Enable `oauth2.allow_any_audience` only if you trust every token that the issuer signs, for any service.
 
-These settings are checked when the input starts. During a [hot reload](../../hot-reload.md), the previous pipeline has already stopped when they're checked, so an audience setting that's not set or that conflicts aborts the reload, and Fluent Bit exits. The `--dry-run` option doesn't detect these cases. It does detect an empty `oauth2.allowed_audience` value, and a hot reload with one is halted while the previous pipeline keeps running.
+These settings are checked when the input starts and by the `--dry-run` option. A [hot reload](../../hot-reload.md) checks them before it stops the previous pipeline, so a reload with an audience setting that's empty, not set, or conflicting is halted, and the previous pipeline keeps running.
 
-#### JWKS endpoint security
+#### `JWKS` endpoint security
 
 {% hint style="warning" %}
 Use HTTPS for `oauth2.jwks_url` on the [HTTP](../../../pipeline/inputs/http.md) and [OpenTelemetry](../../../pipeline/inputs/opentelemetry.md) inputs. HTTP can't authenticate the server that supplies the signing keys. Anyone who can change the response can substitute keys and make the input accept forged tokens. Enabling TLS on the input listener doesn't protect the outgoing request for keys.
 {% endhint %}
 
-Existing HTTP URLs continue to work without an opt-in setting. With validation enabled, Fluent Bit logs `oauth2.jwks_url uses insecure HTTP` at startup, during `--dry-run` and [hot reload](../../hot-reload.md), and on every HTTP fetch, including retries. Cache hits don't trigger this warning. Fluent Bit rejects schemes other than HTTP and HTTPS, even if the URL includes a port.
+Existing HTTP URLs continue to work without an opt-in setting. With validation enabled, Fluent Bit logs `oauth2.jwks_url uses insecure HTTP` at startup, during `--dry-run` and [hot reload](../../hot-reload.md), and on every HTTP fetch, including retries. Cache hits don't trigger this warning. Fluent Bit rejects schemes other than HTTP and HTTPS, even if the URL includes a port, and logs `oauth2.jwks_url must use HTTPS or HTTP`.
 
 To migrate, replace `oauth2.jwks_url: http://idp.example.com/keys` with the issuer's HTTPS endpoint, such as `oauth2.jwks_url: https://idp.example.com/keys`. Fluent Bit verifies the certificate chain and hostname and never falls back to HTTP.
 
-If the issuer uses a private certificate authority (CA), set `oauth2.jwks_ca_file` or `oauth2.jwks_ca_path` on the input. If you omit both, Fluent Bit checks `SSL_CERT_FILE` first, then `SSL_CERT_DIR`, and uses the system trust store if both are empty or unset. A configured trust source replaces the system defaults for this connection.
+If the issuer uses a private certificate authority (CA), set either `oauth2.jwks_ca_file` or `oauth2.jwks_ca_path` on the input. Setting both is an error. If you omit both, Fluent Bit checks the `SSL_CERT_FILE` environment variable first, then `SSL_CERT_DIR`, and uses the system trust store if both are empty or unset. A CA setting or one of these environment variables replaces the system trust store for this connection. For an HTTPS URL, `oauth2.jwks_ca_path` and `SSL_CERT_DIR` must name an existing directory.
 
-To trust only one RSA signing key, obtain its JWK thumbprint (RFC 7638) through an independent trusted channel and set `oauth2.jwks_key_thumbprint`. Update the thumbprint when the issuer rotates the key. Omit this setting to follow key rotation at the verified endpoint.
+To trust only one RSA signing key, obtain its JWK thumbprint (RFC 7638) through an independent trusted channel and set `oauth2.jwks_key_thumbprint`. Fluent Bit ignores the other keys in the key set. If no key matches, Fluent Bit logs `no eligible signing keys in JWKS` and rejects every token until a later refresh returns the matching key. Update the thumbprint before the issuer rotates the key. Omit this setting to follow key rotation at the verified endpoint.
+
+Fluent Bit checks `oauth2.jwks_url`, `oauth2.jwks_key_thumbprint`, and, for an HTTPS URL, the CA settings when the input starts and with the `--dry-run` option, without contacting the endpoint. An invalid value stops Fluent Bit from starting. A [hot reload](../../hot-reload.md) with an invalid value is halted, and the previous pipeline keeps running.
 
 #### `JWKS` fetch limits
 
-The `oauth2.jwks_buffer_max_size` and `oauth2.jwks_response_timeout` limits are checked only when `oauth2.validate` is `true`. Size values use decimal units, so `1M` is 1,000,000 bytes. Time values are whole seconds: a plain number, or a number followed by `s`, `m`, `h`, or `d`. Fractions are truncated.
+The `oauth2.jwks_buffer_max_size` and `oauth2.jwks_response_timeout` limits are checked only when `oauth2.validate` is `true`. Size values use decimal units, so `1M` is 1,000,000 bytes. Time values are whole seconds: a plain number, or a number followed by `s`, `m`, `h`, or `d`, in either case. Fractions are truncated, and other suffixes are ignored, so `30ms` means 30 seconds. `oauth2.jwks_max_stale` is stricter: a fraction or another suffix stops Fluent Bit from starting.
 
-An out-of-range value stops Fluent Bit from starting. During a [hot reload](../../hot-reload.md), the previous pipeline has already stopped when the value is checked, so the reload is aborted and Fluent Bit exits. The `--dry-run` option doesn't detect out-of-range values.
+An out-of-range value stops Fluent Bit from starting. The `--dry-run` option detects out-of-range values, and a [hot reload](../../hot-reload.md) with one is halted while the previous pipeline keeps running.
 
-Fluent Bit validates the URL scheme before startup but contacts the endpoint only when it needs keys. A request with an RS256 token and a `kid` header triggers a fetch if the cache is empty or `oauth2.jwks_refresh_interval` seconds have elapsed since the last successful fetch. Malformed tokens, tokens without `kid`, and tokens that use another algorithm are rejected without a fetch.
+Fluent Bit checks the URL at startup but contacts the endpoint only when it needs keys. A request with an RS256 token and a `kid` header triggers a fetch if no key set has been fetched yet or `oauth2.jwks_refresh_interval` seconds have elapsed since the last successful fetch. Malformed tokens, tokens without `kid`, and tokens that use another algorithm are rejected without a fetch. While the cache is current, a token whose `kid` isn't in it is rejected without a fetch, so a new signing key is accepted only after the next refresh.
 
-One HTTP worker per input fetches keys at a time. A slow endpoint can delay other requests on that worker while other inputs continue to run. The `oauth2.jwks_response_timeout` clock starts after the request is sent, so DNS resolution, connection setup, and the TLS handshake aren't included.
+One HTTP worker per input fetches keys at a time, and a slow endpoint delays other requests on that worker. Other workers of the same input that need keys wait for the fetch, up to `oauth2.jwks_response_timeout`, unless `oauth2.jwks_max_stale` lets them use cached keys. Other inputs continue to run. The `oauth2.jwks_response_timeout` clock starts after the request is sent, so DNS resolution, connection setup, and the TLS handshake aren't included.
 
-A successful refresh replaces the entire cached key set. A valid empty `keys` array removes all previous keys. If a fetch fails or the response is malformed, Fluent Bit keeps the previous set and retries at most once per second as requests arrive.
+A successful refresh replaces the entire cached key set. A valid empty `keys` array removes all previous keys. Fluent Bit skips keys that aren't RSA keys and RSA keys without a `kid`. A key without `kty`, a malformed RSA key, or two keys with the same `kid` make the whole response malformed. If a fetch fails or the response is malformed, Fluent Bit keeps the previous set and retries at most once per second as requests arrive.
 
 By default, validation fails if fresh keys are unavailable. The [HTTP](../../../pipeline/inputs/http.md) input responds with `401`. The [OpenTelemetry](../../../pipeline/inputs/opentelemetry.md) input responds with `401`, or with gRPC status `16` (`UNAUTHENTICATED`) for gRPC requests.
 

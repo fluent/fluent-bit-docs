@@ -33,8 +33,8 @@ For a cross-plugin explanation of the shared listener settings, see
 | `http2`                             | Enable HTTP/2 protocol support for the OpenTelemetry receiver.                                                                                                                                | `true`      |
 | `http_server.max_connections`       | Maximum number of concurrent active HTTP connections. `0` means unlimited.                                                                                                                    | `0`         |
 | `http_server.workers`               | Number of HTTP listener worker threads.                                                                                                                                                       | `1`         |
-| `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1`.                                                                             | `8192`      |
-| `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1`.                                                                                   | `256M`      |
+| `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`.                                             | `8192`      |
+| `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`.                                                    | `256M`      |
 | `http_server.max_decoded_body_size` | Maximum size of an `OTLP/HTTP` body after decompression. Defaults to `buffer_max_size`. Supported in v5.2 or later. See [Request size limits](#request-size-limits).                          | 64 MiB      |
 | `listen`                            | The network address to listen on.                                                                                                                                                             | `0.0.0.0`   |
 | `log_level`                         | Specifies the log level for this plugin. If not set here, the plugin uses the global log level specified in the `service` section of your configuration file.                                 | `info`      |
@@ -55,13 +55,13 @@ For a cross-plugin explanation of the shared listener settings, see
 | `oauth2.allowed_clients`            | Authorized `client_id` or `azp` claim values. Can be specified multiple times.                                                                                                                | _none_      |
 | `oauth2.issuer`                     | Expected issuer (`iss`) claim for `OAuth 2.0` `JWT` validation.                                                                                                                               | _none_      |
 | `oauth2.jwks_buffer_max_size`       | Maximum `JWKS` response size, headers and body included, `4096` bytes to `16M`. Supported in v5.2 or later.                                                                                   | `1M`        |
-| `oauth2.jwks_ca_file`               | PEM bundle of trusted certificate authorities for the HTTPS endpoint. Use either this setting or `oauth2.jwks_ca_path`.                                                                       | _none_      |
-| `oauth2.jwks_ca_path`               | OpenSSL hashed directory of trusted certificates for the HTTPS endpoint. Use either this setting or `oauth2.jwks_ca_file`.                                                                    | _none_      |
-| `oauth2.jwks_key_thumbprint`        | Restrict validation to one RSA signing key by its SHA-256 JWK thumbprint, encoded as unpadded base64url.                                                                                      | _none_      |
-| `oauth2.jwks_max_stale`             | How long to allow cached keys after the cache expires if a refresh is in progress or fails. `0` disables stale key use.                                                                       | `0`         |
+| `oauth2.jwks_ca_file`               | PEM bundle of trusted certificate authorities for an HTTPS `oauth2.jwks_url`. Can't be combined with `oauth2.jwks_ca_path`.                                                                   | _none_      |
+| `oauth2.jwks_ca_path`               | Existing OpenSSL hashed directory of trusted certificates for an HTTPS `oauth2.jwks_url`. Can't be combined with `oauth2.jwks_ca_file`.                                                       | _none_      |
+| `oauth2.jwks_key_thumbprint`        | Restrict validation to one RSA signing key by its SHA-256 JWK thumbprint, encoded as unpadded base64url (43 characters).                                                                      | _none_      |
+| `oauth2.jwks_max_stale`             | How long to allow cached keys after the cache expires if a refresh is in progress or fails. Whole seconds, with an optional `s`, `m`, `h`, or `d` suffix. `0` disables stale key use.         | `0`         |
 | `oauth2.jwks_refresh_interval`      | Seconds before the next validating request refetches `JWKS` keys. No background fetch. See [limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-fetch-limits).  | `300`       |
 | `oauth2.jwks_response_timeout`      | `JWKS` response time limit after the request is sent, `1s` to `300s`. v5.2 or later. See [limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-fetch-limits).    | `30s`       |
-| `oauth2.jwks_url`                   | Signing key URL. Required for validation. Use HTTPS. HTTP logs warnings. See [JWKS endpoint security](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-endpoint-security). | _none_      |
+| `oauth2.jwks_url`                   | `JWKS` URL. Required when `oauth2.validate` is `true`. HTTP logs a warning. See [security](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-endpoint-security).      | _none_      |
 | `oauth2.validate`                   | Enable `OAuth 2.0` `JWT` validation for incoming requests.                                                                                                                                    | `false`     |
 | `port`                              | The port for Fluent Bit to listen for incoming connections.                                                                                                                                   | `4318`      |
 | `profiles_support`                  | This is an experimental feature, feel free to test it but don't enable this in production environments.                                                                                       | `false`     |
@@ -92,15 +92,13 @@ For a cross-plugin explanation of the shared listener settings, see
 | `tls.verify_hostname`               | Enable or disable to verify hostname.                                                                                                                                                         | `off`       |
 | `tls.vhost`                         | Hostname to be used for TLS SNI extension.                                                                                                                                                    | _none_      |
 
-The `http_server.ingress_queue_event_limit` and
-`http_server.ingress_queue_byte_limit` settings matter only when
-`http_server.workers` is greater than `1`.
+The `http_server.ingress_queue_event_limit` and `http_server.ingress_queue_byte_limit` settings matter only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. With validation enabled, the input always uses an HTTP worker thread and the deferred ingress queue, even with one worker.
 
 When `raw_traces` is set to `false` (default), the traces endpoint (`/v1/traces`) processes incoming trace data using the unified JSON parser with strict validation. The endpoint accepts both `protobuf` and `JSON` encoded payloads. When `raw_traces` is set to `true`, JSON payloads sent to the traces endpoint are packed and forwarded as a log message without processing, validation, or conversion to the Fluent Bit internal trace format. `raw_traces` doesn't apply to Protocol Buffers or gRPC payloads: they still go through the checks in [Request size limits](#request-size-limits), including the decode budget, and are decoded as traces.
 
 ### HTTP workers
 
-When `http_server.workers` is greater than `1`, each worker decodes incoming requests and places the data in a deferred ingress queue, which the input then consumes.
+When `http_server.workers` is greater than `1`, or `oauth2.validate` is `true`, each worker decodes incoming requests and places the data in a deferred ingress queue, which the input then consumes.
 
 #### Log processing in HTTP workers
 
