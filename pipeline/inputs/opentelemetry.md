@@ -94,6 +94,8 @@ For a cross-plugin explanation of the shared listener settings, see
 
 The `http_server.ingress_queue_event_limit` and `http_server.ingress_queue_byte_limit` settings matter only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. With validation enabled, the input always uses an HTTP worker thread and the deferred ingress queue, even with one worker.
 
+If you configure any other `oauth2.*` setting, you must also set `oauth2.validate`, or Fluent Bit doesn't start. With an explicit `false`, the other settings aren't applied, and requests are accepted without a token. See [Incoming `OAuth 2.0` `JWT` validation settings](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#incoming-oauth-2.0-jwt-validation-settings).
+
 When `raw_traces` is set to `false` (default), the traces endpoint (`/v1/traces`) processes incoming trace data using the unified JSON parser with strict validation. The endpoint accepts both `protobuf` and `JSON` encoded payloads. When `raw_traces` is set to `true`, JSON payloads sent to the traces endpoint are packed and forwarded as a log message without processing, validation, or conversion to the Fluent Bit internal trace format. `raw_traces` doesn't apply to Protocol Buffers or gRPC payloads: they still go through the checks in [Request size limits](#request-size-limits), including the decode budget, and are decoded as traces.
 
 ### HTTP workers
@@ -174,6 +176,19 @@ Messages compressed with `gzip`, `zstd`, or `snappy` (set by the `grpc-encoding`
 The plugin limits each `OTLP/GRPC` request to `grpc_max_frames` gRPC messages, `1024` by default. These are the length-prefixed messages in the request body, not HTTP/2 frames. A request with more messages is rejected with gRPC status `8 (RESOURCE_EXHAUSTED)` and the message `too many gRPC frames`, and none of its data is ingested. If an earlier message in the request exceeds another limit, that limit's error is returned instead.
 
 `grpc_max_frames` must be a whole number from `1` to `2147483647`. Otherwise, Fluent Bit logs `grpc_max_frames must be a positive integer` and fails to start. If the value is loaded by a hot reload, the reload is aborted and Fluent Bit exits.
+
+### Metrics decode limits
+
+The plugin applies two fixed limits when it decodes metrics sent as Protocol Buffers, over `OTLP/HTTP` or `OTLP/GRPC`. You can't change them, and they don't apply to JSON payloads.
+
+- Missing attributes: when a data point doesn't have an attribute that an earlier data point of the same metric has, Fluent Bit adds an empty label to it. A data point can have at most 128 of these empty labels. Data points without any attributes aren't checked, and the number of attributes that a data point has isn't limited.
+- Repeated resource data: Fluent Bit copies the resource and its schema URL for each scope after the first in a `ResourceMetrics` entry. The copies can add up to at most 2 MiB (2,097,152 bytes) in a payload.
+
+If a payload exceeds either limit, none of its metrics are ingested. `OTLP/HTTP` clients get a `400` response with the message `invalid request: deserialisation error`, and `OTLP/GRPC` clients get gRPC status `2 (UNKNOWN)` with the message `Serialization error.`. In a gRPC request with more than one message, the limits apply to each message, and metrics from earlier messages are still ingested.
+
+Fluent Bit logs the warning `non-success cmetrics opentelemetry decode result`, followed by `5` for missing attributes or `2` for repeated resource data. Other invalid payloads can also log `2`.
+
+To stay within the limits, use separate metrics for data points that have very different attributes, and send fewer scopes for each resource in a request.
 
 ## Get started
 

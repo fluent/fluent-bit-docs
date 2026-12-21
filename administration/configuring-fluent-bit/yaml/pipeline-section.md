@@ -189,7 +189,7 @@ plugin-specific behavior.
 | --- | ----------- | ------- |
 | `http_server.http2` | Enable HTTP/2 support for the input listener. | `true` |
 | `http_server.buffer_max_size` | Set the maximum size of the HTTP request buffer. In v5.2 or later, the `opentelemetry` input defaults to 64 MiB instead. | `4M` |
-| `http_server.max_decoded_body_size` | Set the maximum size of a request body after automatic decompression, independently of `http_server.buffer_max_size`. `0` selects `100M`, for every input. Introduced in v5.2. When this key isn't set, the `opentelemetry` input uses a different default; see [Request body decompression](#request-body-decompression). | `100M` |
+| `http_server.max_decoded_body_size` | Set the maximum size of a request body after automatic decompression. When this key isn't set, the limit is four times `http_server.buffer_max_size`, except on the `opentelemetry` input, which uses a different default. `0` selects `100M`, for every input. Introduced in v5.2. See [Request body decompression](#request-body-decompression). | `16M` |
 | `http_server.buffer_chunk_size` | Set the allocation chunk size used for the HTTP request buffer. | `512K` |
 | `http_server.http1_max_header_size` | Set the maximum size of an HTTP/1 request line and headers, including the line-ending characters. Uses binary units: `K`, `KB`, and `KiB` all mean 1,024 bytes, and `M`/`G` scale the same way. `0` selects the default. The `http_server.buffer_max_size` limit still applies. Supported in v5.2 or later. See [Request header limits](#request-header-limits). | `32KiB` |
 | `http_server.max_connections` | Set the maximum number of concurrent active HTTP connections, counted across all workers. `0` means unlimited. The separate `net.max_connections` limit also applies, `64` connections for each listener worker by default. See [Incoming connection limits](../../networking.md#incoming-connection-limits). | `0` |
@@ -209,7 +209,7 @@ All inputs that use the shared listener also pause and resume it in response to 
 Fluent Bit reads the request line and headers of each HTTP/1 request before it processes the request. The `http_server.http1_max_header_size` limit counts the request line, the headers, and the blank line that ends them. Fluent Bit closes the connection without a response when:
 
 - The request line and headers reach `http_server.http1_max_header_size` without the blank line that ends them. This limit is new in v5.2.
-- The request method is longer than 11 bytes.
+- The request method is longer than 11 bytes, or contains a carriage return or line feed.
 - The request target contains a carriage return or line feed.
 - The protocol version doesn't start with `HTTP/1.`.
 
@@ -233,13 +233,15 @@ Fluent Bit reads the body of an HTTP/1 request by its `Content-Length` header, o
 
 These rules apply to HTTP/1 requests, including requests that ask to upgrade to HTTP/2. Connections that start with the HTTP/2 connection preface aren't affected.
 
-The body ends after the number of bytes in `Content-Length`, or after the last chunk of a chunked body. Fluent Bit ignores empty lines before a request line. Any other bytes after the body, for example when `Content-Length` is smaller than the body, are read as the start of the next request, as described for pipelined requests in the next paragraph.
+The body ends after the number of bytes in `Content-Length`, or after the last chunk of a chunked body. Fluent Bit ignores empty lines before a request line if they end with a carriage return and a line feed. Any other bytes after the body, for example when `Content-Length` is smaller than the body, are read as the start of the next request, as described for pipelined requests in the next paragraph.
 
 Fluent Bit doesn't support HTTP/1.1 pipelining. If a client sends a request before it receives the response to the previous one, Fluent Bit can process the later request late, or drop it without a response. Fluent Bit processes at most one waiting request each time more data arrives, discards requests that follow a request without a body, and drops requests that are still waiting when the connection closes. Wait for each response before you send the next request on the same connection.
 
 #### Request body decompression
 
 In v5.0 or later, these inputs automatically decompress request bodies sent with the `Content-Encoding` header set to `gzip`, `zstd`, or `snappy`, whatever the `http2` setting. In earlier versions, the supported encodings depended on the input and, for some inputs, on the `http2` setting. Requests without a `Content-Encoding` header, or with `identity`, aren't decompressed. `http_server.buffer_max_size` limits the request as received, and `http_server.max_decoded_body_size` limits the body after decompression.
+
+When `http_server.max_decoded_body_size` isn't set, the limit is four times the `http_server.buffer_max_size` value, so it's `16M` with the default `4M` buffer, and it changes when you change the buffer size. This also applies when you set the buffer size with the `buffer_max_size` alias. If your clients send bodies that expand to more than four times the buffer size, set `http_server.max_decoded_body_size` to the largest decompressed size you want to accept. An explicit value is used as is, whatever the buffer size, and `0` selects `100M`.
 
 The `opentelemetry` input applies a different default. When `http_server.max_decoded_body_size` isn't set, the decompressed body is limited to the input's request size limit, which is its `buffer_max_size` value, or 64 MiB if that isn't set. Setting `http_server.max_decoded_body_size` to `0` selects `100M`. The `opentelemetry` input also checks the decompressed body against its `buffer_max_size` value, so it rejects a larger body even when `http_server.max_decoded_body_size` is higher.
 
@@ -256,6 +258,58 @@ When `oauth2.validate` is enabled on the `http` or `opentelemetry` input, Fluent
 The `splunk`, `elasticsearch`, and `prometheus_remote_write` inputs also check each request before they decompress its body. The `splunk` input checks the `HEC` token when `splunk_token` is set, the method, the endpoint, and, on the raw endpoints, that a `Content-Type` header is present. The `elasticsearch` input checks the method, the `/_bulk` endpoint, and that the `Content-Type` header is `application/x-ndjson` or `application/json`. The `prometheus_remote_write` input checks the method and, when `uri` is set, the request path. Fluent Bit answers a request that fails one of these checks with an error status, `400`, `401`, or `403`, without decompressing its body.
 
 These checks don't reduce how much Fluent Bit reads: it receives each whole request before it checks it, so `http_server.buffer_max_size` still limits a request that's rejected.
+
+#### Request parser limits
+
+The `http`, `elasticsearch`, and `splunk` inputs limit how much content they parse from a single request. These limits apply in addition to the size limits, so a request that's smaller than `http_server.buffer_max_size` can still exceed them.
+
+| Key | Description | Inputs | Default |
+| --- | ----------- | ------ | ------- |
+| `parser.max_json_tokens` | Set the maximum number of JSON tokens in a request. Each object, array, key, and value counts as one token, including nested ones. For example, `{"a":1,"b":2}` has five tokens. The highest effective limit is `16MiB`, even if you set a higher value. | `http`, `elasticsearch`, `splunk` | `1MiB` |
+| `parser.max_records` | Set the maximum number of records in a JSON request. Each element of a top-level array counts as one record, and so does each top-level object outside an array. | `http`, `elasticsearch`, `splunk` | `64KiB` |
+| `parser.max_form_fields` | Set the maximum number of fields, separated by `&`, in an `application/x-www-form-urlencoded` request. A trailing `&` counts as an extra field. | `http` | `16KiB` |
+
+The values are counts, not sizes in bytes. The suffixes are binary multipliers: `K`, `KB`, and `KiB` all mean 1,024, and `M` and `G` scale the same way. The default `parser.max_records` value, `64KiB`, is 65,536 records. Values must be positive whole numbers up to `2147483647`, and these limits can't be turned off. With an invalid value, Fluent Bit doesn't start, and logs an error such as `parser.max_records must be a positive count up to 2147483647`.
+
+When a request exceeds a limit, the input responds with `413` and discards the whole request, including the records within the limit. The `splunk` input also logs the warning `JSON payload exceeds the parser limits, skipping`. The `http` and `elasticsearch` inputs don't log a message. The exception is a `parser.max_json_tokens` value of exactly `2147483647`. With that value, all three inputs respond to a request that has more than `16MiB` tokens with `400` instead of `413`, and log the warning `invalid JSON message, skipping`.
+
+In the `elasticsearch` input, each action line and each document counts as one record. An `index` or `create` operation has both, so the default limit allows 32,768 of these operations in a request. In the `splunk` input, the limits apply only to JSON events. They don't apply to the raw endpoints, such as `/services/collector/raw`, or to requests with the `text/plain` content type.
+
+If your clients send larger batches, reduce the batch size in the client or raise the limits. The following example raises the record and token limits for an `elasticsearch` input:
+
+{% tabs %}
+{% tab title="fluent-bit.yaml" %}
+
+```yaml
+pipeline:
+  inputs:
+    - name: elasticsearch
+      port: 9200
+      parser.max_records: 128KiB
+      parser.max_json_tokens: 4MiB
+
+  outputs:
+    - name: stdout
+      match: '*'
+```
+
+{% endtab %}
+{% tab title="fluent-bit.conf" %}
+
+```text
+[INPUT]
+  Name                    elasticsearch
+  Port                    9200
+  Parser.Max_Records      128KiB
+  Parser.Max_Json_Tokens  4MiB
+
+[OUTPUT]
+  Name   stdout
+  Match  *
+```
+
+{% endtab %}
+{% endtabs %}
 
 ### Incoming `OAuth 2.0` `JWT` validation settings
 
@@ -277,13 +331,20 @@ The HTTP-based input plugins that support bearer token validation share the foll
 | `oauth2.jwks_max_stale` | How long to allow cached keys after the cache expires if a refresh is in progress or fails. Whole seconds, optionally followed by `s`, `m`, `h`, or `d`. `0` disables stale key use. | `0` |
 | `oauth2.jwks_response_timeout` | Time limit for receiving the `JWKS` HTTP response after the request is sent. Must be between `1s` and `300s`. Supported in v5.2 or later. See [`JWKS` fetch limits](#jwks-fetch-limits). | `30s` |
 
+These settings apply only when `oauth2.validate` is `true`. If you configure any other `oauth2.*` setting and leave out `oauth2.validate`, Fluent Bit doesn't start. It logs an error that names one of the settings, such as `'oauth2.issuer' is set but oauth2.validate is not enabled`. To fix it, do one of the following:
+
+- To validate tokens, set `oauth2.validate` to `true`.
+- To accept requests without a token, remove the `oauth2.*` settings, or keep them and set `oauth2.validate` to `false`. With an explicit `false`, Fluent Bit starts and logs a warning that the other settings aren't applied.
+
+The `--dry-run` option detects a missing `oauth2.validate`. If the new configuration for a [hot reload](../../hot-reload.md) leaves it out, the reload is halted and the previous pipeline keeps running.
+
 When validation is enabled, requests without a valid `Authorization: Bearer <token>` header are rejected. On the `http` input, `GET /health` requests are exempt when `enable_health_endpoint` is enabled.
 
 When validation is enabled, set either `oauth2.allowed_audience` or `oauth2.allow_any_audience`, but not both. Otherwise, the input fails to start, so Fluent Bit doesn't start. It logs `oauth2.validate requires a non-empty oauth2.allowed_audience` or `configure only one of oauth2.allowed_audience and oauth2.allow_any_audience`, followed by `unable to create oauth2 jwt context`. An empty `oauth2.allowed_audience` value, including an environment variable that resolves to an empty string, stops startup with `configuration property 'oauth2.allowed_audience' has an empty value` instead.
 
 Tokens without an `aud` claim are always rejected. An `aud` claim that's an empty array, that isn't a string or an array, or whose first array element isn't a string is treated as missing. Fluent Bit logs a missing `aud` claim as `OAuth2 validation failed: missing aud claim (rejecting request with 401)` at the `error` level. With `oauth2.allowed_audience`, a token whose `aud` doesn't match is also rejected. Fluent Bit logs it as `OAuth2 validation failed: invalid argument (rejecting request with 401)` at the `error` level, the same message as for some other failed checks, and logs the `Audience mismatch` detail only at the `debug` level. With `oauth2.allow_any_audience` set to `true`, Fluent Bit accepts tokens issued for other services if they pass the other checks, and logs `oauth2.allow_any_audience is enabled; tokens for other audiences may be accepted` at startup. Set `oauth2.allowed_audience` to the `aud` value that your token issuer puts in tokens meant for this input. Enable `oauth2.allow_any_audience` only if you trust every token that the issuer signs, for any service.
 
-These settings are checked when the input starts and by the `--dry-run` option. A [hot reload](../../hot-reload.md) checks them before it stops the previous pipeline, so a reload with an audience setting that's empty, not set, or conflicting is halted, and the previous pipeline keeps running.
+The audience settings are checked when the input starts and by the `--dry-run` option. A [hot reload](../../hot-reload.md) checks them before it stops the previous pipeline, so a reload with an audience setting that's empty, not set, or conflicting is halted, and the previous pipeline keeps running.
 
 #### `JWKS` endpoint security
 

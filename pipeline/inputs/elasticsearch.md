@@ -18,23 +18,25 @@ The table below includes both:
 For a cross-plugin explanation of the shared listener settings, see
 [Shared HTTP listener settings for inputs](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#shared-http-listener-settings-for-inputs).
 
-| Key                 | Description                                                                                                                              | Default value |
-|:--------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|:--------------|
-| `buffer_chunk_size`   | Set the buffer chunk size. Compatibility alias for `http_server.buffer_chunk_size`.                                                                      | `512K`        |
-| `buffer_max_size`     | Set the maximum size of buffer. Compatibility alias for `http_server.buffer_max_size`.                                                                   | `4M`          |
-| `hostname`            | Specify hostname or fully qualified domain name. This parameter can be used for "sniffing" (auto-discovery of) cluster node information.                 | `localhost`   |
-| `http2`               | Enable HTTP/2 support. Compatibility alias for `http_server.http2`.                                                                                      | `true`        |
-| `http_server.max_connections` | Maximum number of concurrent active HTTP connections. `0` means unlimited.                                                                         | `0`           |
-| `http_server.workers` | Number of HTTP listener worker threads.                                                                                                                  | `1`           |
-| `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1`.                             | `8192`        |
-| `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1`.                                   | `256M`        |
-| `http_server.max_decoded_body_size` | Maximum size of a request body after automatic decompression, independently of `buffer_max_size`. `0` uses the default. Introduced in v5.2. See [Request body decompression](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-body-decompression). | `100M`        |
-| `listen`              | The address to listen on.                                                                                                                                | `0.0.0.0`     |
-| `meta_key`          | Specify a key name for meta information.                                                                                                 | `@meta`       |
-| `port`              | The port for Fluent Bit to listen on.                                                                                                    | `9200`        |
-| `tag_key`           | Specify a key name for extracting as a tag.                                                                                              | `NULL`        |
-| `threaded`          | Indicates whether to run this input in its own [thread](../../administration/multithreading.md#inputs).                                  | `false`       |
-| `version`           | Specify the Elasticsearch version that Fluent Bit reports to clients during sniffing and API requests.                                   | `8.0.0`       |
+| Key | Description | Default value |
+| :--- | :--- | :--- |
+| `buffer_chunk_size` | Set the buffer chunk size. Compatibility alias for `http_server.buffer_chunk_size`. | `512K` |
+| `buffer_max_size` | Set the maximum size of buffer. Compatibility alias for `http_server.buffer_max_size`. | `4M` |
+| `hostname` | Specify hostname or fully qualified domain name. This parameter can be used for "sniffing" (auto-discovery of) cluster node information. | `localhost` |
+| `http2` | Enable HTTP/2 support. Compatibility alias for `http_server.http2`. | `true` |
+| `http_server.max_connections` | Maximum number of concurrent active HTTP connections. `0` means unlimited. | `0` |
+| `http_server.workers` | Number of HTTP listener worker threads. | `1` |
+| `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1`. | `8192` |
+| `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1`. | `256M` |
+| `http_server.max_decoded_body_size` | Maximum size of a request body after decompression. Defaults to four times `buffer_max_size`. `0` selects `100M`. Introduced in v5.2. See [Request body decompression](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-body-decompression). | `16M` |
+| `listen` | The address to listen on. | `0.0.0.0` |
+| `meta_key` | Specify a key name for meta information. | `@meta` |
+| `parser.max_json_tokens` | Maximum number of JSON tokens in a request. See [Request parser limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-parser-limits). | `1MiB` |
+| `parser.max_records` | Maximum number of records in a request. See [Request parser limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-parser-limits). | `64KiB` |
+| `port` | The port for Fluent Bit to listen on. | `9200` |
+| `tag_key` | Specify a key name for extracting as a tag. | `NULL` |
+| `threaded` | Indicates whether to run this input in its own [thread](../../administration/multithreading.md#inputs). | `false` |
+| `version` | Specify the Elasticsearch version that Fluent Bit reports to clients during sniffing and API requests. | `8.0.0` |
 
 The `http_server.ingress_queue_event_limit` and
 `http_server.ingress_queue_byte_limit` settings matter only when

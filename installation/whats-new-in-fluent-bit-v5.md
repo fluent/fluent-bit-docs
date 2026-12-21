@@ -58,6 +58,38 @@ The [Amazon S3](../pipeline/outputs/s3.md#throttling) output now supports `throt
 
 On Windows, when a server certificate doesn't chain to a loaded root, Fluent Bit asks Windows to build the certificate chain in the background, which can install a missing root certificate for later connections. See [Windows certificate store](../administration/transport-security.md#windows-certificate-store).
 
+### Fluent Bit v5.2.2
+
+The following highlights describe additions in `5.2.2`. Some of them change defaults, so before you upgrade, see [Upgrade notes](upgrade-notes.md#changes-in-fluent-bit-v5.2.2).
+
+#### Connection limits for inputs
+
+Inputs that accept stream connections now limit how many connections each listener keeps open, to 64 for each worker by default. Inputs that don't use the shared HTTP listener also close connections that stay idle for 10 minutes. Use `net.max_connections` and `net.io_timeout` to change these limits. See [Incoming connection limits](../administration/networking.md#incoming-connection-limits).
+
+#### Request limits for HTTP-based inputs
+
+The [HTTP](../pipeline/inputs/http.md), [Elasticsearch](../pipeline/inputs/elasticsearch.md), and [Splunk](../pipeline/inputs/splunk.md) inputs add `parser.*` settings that limit how many records and JSON tokens they parse from a request. The HTTP input also limits form fields. See [Request parser limits](../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-parser-limits). The [OpenTelemetry](../pipeline/inputs/opentelemetry.md#grpc-message-count-limit) input adds `grpc_max_frames` to limit the number of gRPC messages in a request.
+
+#### Explicit audience for token validation
+
+Inputs that validate `OAuth 2.0` tokens now require an audience policy. Set `oauth2.allowed_audience` to accept tokens meant for this input, or use the new `oauth2.allow_any_audience` setting to accept tokens for any audience. See [Incoming `OAuth 2.0` `JWT` validation settings](../administration/configuring-fluent-bit/yaml/pipeline-section.md#incoming-oauth-2.0-jwt-validation-settings).
+
+#### Nested default values for variables
+
+The default value of an environment variable can now contain another variable with its own default, such as `${PRIMARY_HOST:-${BACKUP_HOST:-localhost}}`. See [Environment variables](../administration/configuring-fluent-bit/yaml/environment-variables-section.md#default-values).
+
+#### Limits for partial messages
+
+In `partial_message` mode, the [Multiline](../pipeline/filters/multiline-stacktrace.md#partial-message-limits) filter now limits the size of each message it joins, and splits larger messages into several records. The new `partial_message.max_pending` parameter limits how many messages can wait for more fragments at the same time.
+
+#### Kubernetes watch recovery
+
+When the [Kubernetes Events](../pipeline/inputs/kubernetes-events.md) input receives a malformed entry from the Kubernetes API, it logs a warning, skips the entry, and continues with the next event.
+
+#### Number formatting
+
+`NaN` and infinite values are written to JSON as `null`, instead of as `nan` or `inf`, which aren't valid JSON. The [content modifier](../pipeline/processors/content-modifier.md) processor converts floating-point numbers to strings in their shortest form, such as `0.1` instead of `0.10000000000000001`.
+
 ## Fluent Bit v5.1
 
 Fluent Bit `v5.1` focuses on network ingestion throughput, adds several new inputs and outputs, and hardens TLS and FIPS compliance options.
