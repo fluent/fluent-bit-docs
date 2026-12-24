@@ -17,7 +17,7 @@ sudo sh -c 'curl https://packages.fluentbit.io/fluentbit.key | gpg --dearmor > /
 ## Update your sources lists
 
 On Ubuntu, you need to add the Fluent Bit APT server entry to your sources lists.
-Ensure `codename` is set to your specific [Ubuntu release name](https://wiki.ubuntu.com/Releases). For example, `focal` for Ubuntu 20.04.
+Ensure `codename` is set to your specific [Ubuntu release name](https://wiki.ubuntu.com/Releases). For example, `noble` for Ubuntu 24.04.
 
 ```shell
 codename=$(grep -oP '(?<=VERSION_CODENAME=).*' /etc/os-release 2>/dev/null || lsb_release -cs 2>/dev/null)
@@ -59,32 +59,39 @@ If you receive the error `Certificate verification failed`, check if the package
    sudo apt-get install fluent-bit
    ```
 
-1. Instruct `systemd` to enable the service:
+1. Start the service, and enable it to start at boot:
 
    ```shell
-   sudo systemctl start fluent-bit
+   sudo systemctl enable --now fluent-bit
    ```
 
-If you do a status check, you should see a similar output like this:
+To check the status of the service, run the following command:
 
 ```shell
-$ systemctl status fluent-bit
+systemctl status fluent-bit
+```
 
+The output is similar to the following:
+
+```text
 ● fluent-bit.service - Fluent Bit
-   Loaded: loaded (/lib/systemd/system/fluent-bit.service; disabled; vendor preset: enabled)
-   Active: active (running) since mié 2016-07-06 16:58:25 CST; 2h 45min ago
- Main PID: 6739 (fluent-bit)
-    Tasks: 1
-   Memory: 656.0K
-      CPU: 1.393s
-   CGroup: /system.slice/fluent-bit.service
-           └─6739 /opt/fluent-bit/bin/fluent-bit -c /etc/fluent-bit/fluent-bit.conf
+     Loaded: loaded (/usr/lib/systemd/system/fluent-bit.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-24 11:09:42 UTC; 4s ago
+       Docs: https://docs.fluentbit.io/manual/
+   Main PID: 169 (fluent-bit)
+      Tasks: 4 (limit: 7070)
+     Memory: 4.0M (peak: 4.0M)
+        CPU: 9ms
+     CGroup: /system.slice/fluent-bit.service
+             └─169 /opt/fluent-bit/bin/fluent-bit -c //etc/fluent-bit/fluent-bit.conf
 ...
 ```
 
-The default configuration of `fluent-bit` is collecting metrics of CPU usage and
-sending the records to the standard output. You can see the outgoing data in your
-`/var/log/syslog` file.
+The default Fluent Bit configuration collects CPU usage metrics and sends the records to the standard output, which `systemd` writes to the journal. To see the outgoing data, run the following command:
+
+```shell
+sudo journalctl -u fluent-bit -f
+```
 
 ## Upgrade Fluent Bit
 
