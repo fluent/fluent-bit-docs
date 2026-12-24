@@ -58,6 +58,10 @@ For faster signing, you can use the `-s` flag:
 
 If a DCO error blocks your pull request from merging, refer to this guide about [how to add sign-offs retroactively](https://github.com/src-d/guide/blob/master/developer-community/fix-DCO.md#how-to-add-sign-offs-retroactively).
 
+## License
+
+The Fluent Bit documentation is licensed under the [Apache License v2.0](./LICENSE). When you sign off a commit, you certify that you have the right to submit your contribution under this license.
+
 ## Style guidelines
 
 The Fluent Bit documentation follows the [Google developer documentation style guide](https://developers.google.com/style) for most topics related to grammar and style. We don't expect you to memorize these style rules, but the maintainers who review your pull request might suggest changes accordingly.
