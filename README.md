@@ -49,3 +49,5 @@ As a CNCF-hosted project, it's a fully vendor-neutral and community-driven proje
 ## License
 
 Fluent Bit, including its core, plugins, and tools, is distributed under the terms of the [Apache License v2.0](https://github.com/fluent/fluent-bit?tab=Apache-2.0-1-ov-file#readme).
+
+This documentation is also licensed under the [Apache License v2.0](https://www.apache.org/licenses/LICENSE-2.0).
