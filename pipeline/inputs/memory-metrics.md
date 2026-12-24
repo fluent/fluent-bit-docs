@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Memory metrics
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The  _Memory_ (`mem`) input plugin gathers information about the memory and swap usage of the running system every certain interval of time and reports the total amount of memory and the amount of free available.
 

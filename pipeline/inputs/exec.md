@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Exec
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Exec_ input plugin lets you execute external programs and collects event logs.
 

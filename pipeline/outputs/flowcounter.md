@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Flow counter
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Flow counter_ output plugin lets you count up records and their size.
 

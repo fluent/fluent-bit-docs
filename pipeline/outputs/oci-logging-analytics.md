@@ -1,8 +1,13 @@
 ---
 description: Send logs to Oracle Cloud Infrastructure Log Analytics Service
+noRobotsIndex: true
 ---
 
 # Oracle Cloud Infrastructure Logging Analytics
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Oracle Cloud Infrastructure Logging Analytics_ output plugin lets you ingest your log records into the [Oracle Cloud Infrastructure (OCI) Log Analytics](https://docs.oracle.com/en-us/iaas/log-analytics/home.htm) service.
 

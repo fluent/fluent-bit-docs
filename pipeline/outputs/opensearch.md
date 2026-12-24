@@ -1,8 +1,13 @@
 ---
 description: Send logs to Amazon OpenSearch Service
+noRobotsIndex: true
 ---
 
 # OpenSearch
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _OpenSearch_ output plugin lets you ingest your records into an [OpenSearch](https://opensearch.org/) database. The following instructions assume you have an operational OpenSearch service running in your environment.
 

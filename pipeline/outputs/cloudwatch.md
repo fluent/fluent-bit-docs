@@ -1,8 +1,13 @@
 ---
 description: Send logs and metrics to Amazon CloudWatch
+noRobotsIndex: true
 ---
 
 # Amazon CloudWatch
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ![Amazon CloudWatch](<../../.gitbook/assets/image (3) (2) (2) (4) (4) (3) (1).png>)
 

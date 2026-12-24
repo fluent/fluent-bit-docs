@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Standard output
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The standard output filter allows printing the data flowing through the filter plugin to `stdout`, which can be used while debugging.
 
