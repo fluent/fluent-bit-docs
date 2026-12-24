@@ -89,4 +89,4 @@ $ bin/fluent-bit
 ## Next steps
 
 - [Validate your data and structure](../../../local-testing/validating-your-data-and-structure.md) before you build a configuration into the binary.
-- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server. Add the HTTP server settings to your configuration directory, then rebuild Fluent Bit, because a static build doesn't read external configuration files.

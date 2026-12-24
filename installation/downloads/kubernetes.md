@@ -25,7 +25,8 @@ Before you begin, make sure you have the following:
 - A running Kubernetes cluster.
 - [`kubectl`](https://kubernetes.io/docs/tasks/tools/) configured to connect to the cluster.
 - [Helm](https://helm.sh/docs/intro/install/) installed.
-- Permission to create DaemonSets, ConfigMaps, service accounts, cluster roles, and cluster role bindings.
+- Permission to manage DaemonSets, Services, ConfigMaps, service accounts, cluster roles, and cluster role bindings.
+- Permission to manage Secrets in the target namespace, because Helm stores its release data in Secrets by default.
 
 ## Installation
 
@@ -214,5 +215,5 @@ By default, Fluent Bit waits for three minutes (30 seconds x 6 times). If it's n
 
 - [Configure the Kubernetes filter](../../pipeline/filters/kubernetes.md) to control how Fluent Bit adds metadata to your logs.
 - [Choose an output](../../pipeline/outputs.md) to send your logs to. The default chart values send them to Elasticsearch.
-- [Collect Kubernetes events](../../pipeline/inputs/kubernetes-events.md) in addition to container logs.
+- [Collect Kubernetes events](../../pipeline/inputs/kubernetes-events.md) in addition to container logs. In the Helm chart values, set `rbac.eventsAccess` to `true` so that Fluent Bit can read events.
 - [Monitor Fluent Bit](../../administration/monitoring.md) with its built-in HTTP server.
