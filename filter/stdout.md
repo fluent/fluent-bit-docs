@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Standard Output
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Standard Output Filter_ plugin allows to print to the standard output the data received through the _input_ plugin.
 

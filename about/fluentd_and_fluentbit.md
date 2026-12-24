@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Fluentd & Fluent Bit
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Data collection matters and nowadays the scenarios from where the information can _come from_ are very variable. For hence to be more flexible in certain markets needs, we may need different options. On this page, we will describe the relationship between the [Fluentd](http://fluentd.org) and [Fluent Bit](http://fluentbit.io) open source projects.
 

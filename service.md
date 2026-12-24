@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Service
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _SERVICE_ defines the global behaviour of the [Fluent Bit](http://fluentbit.io) engine.
 

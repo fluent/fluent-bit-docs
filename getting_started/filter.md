@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Filter
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 In production environments we want to have full control of the data we are collecting, filtering is an important feature that allows to **alter** the data before to deliver it to some destination.
 

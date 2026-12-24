@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Regular Expression Parser
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **regex** parser allows us to define a custom Ruby Regular Expression that will use a named capture feature to define which content belongs to which key name.
 
