@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Download source code
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 You can download the most recent stable or development source code.
 

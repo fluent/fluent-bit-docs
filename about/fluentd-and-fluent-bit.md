@@ -1,8 +1,13 @@
 ---
 description: The production grade telemetry ecosystem
+noRobotsIndex: true
 ---
 
 # Fluentd and Fluent Bit
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Telemetry data processing can be complex, especially at scale. That's why
 [Fluentd](https://www.fluentd.org) was created. Fluentd is more than a simple tool,

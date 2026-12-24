@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Content Modifier
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **content_modifier** processor allows you to manipulate the messages, metadata/attributes and content of Logs and Traces.
 

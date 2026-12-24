@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # macOS
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit is compatible with the latest Apple macOS software for x86_64 and
 Apple Silicon architectures.

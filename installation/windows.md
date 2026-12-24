@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Windows
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit is distributed as the `fluent-bit` package for Windows and as a
 [Windows container on Docker Hub](docker.md). Fluent Bit provides two Windows

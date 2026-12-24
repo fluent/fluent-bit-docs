@@ -1,8 +1,13 @@
 ---
 description: Convert unstructured messages to structured messages
+noRobotsIndex: true
 ---
 
 # Parser
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Dealing with raw strings or unstructured messages is difficult. Having a structure
 makes data more usable. Set a structure to the incoming data by using input

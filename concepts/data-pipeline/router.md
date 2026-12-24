@@ -1,8 +1,13 @@
 ---
 description: Create flexible routing rules
+noRobotsIndex: true
 ---
 
 # Router
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Routing is a core feature that lets you route your data through filters and then to
 one or multiple destinations. The router relies on the concept of

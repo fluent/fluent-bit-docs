@@ -1,8 +1,13 @@
 ---
 description: Learn how to run Fluent Bit in multiple threads for improved scalability.
+noRobotsIndex: true
 ---
 
 # Multithreading
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit has one event loop to handle critical operations, like managing
 timers, receiving internal messages, scheduling flushes, and handling retries.

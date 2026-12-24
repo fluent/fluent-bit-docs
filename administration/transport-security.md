@@ -1,5 +1,13 @@
+---
+noRobotsIndex: true
+---
+
 
 # Transport Security
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit provides integrated support for Transport Layer Security (TLS) and
 its predecessor Secure Sockets Layer (SSL). This section refers only

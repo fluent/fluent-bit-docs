@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Exec Wasi
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **exec_wasi** input plugin, allows to execute WASM program that is WASI target like as external program and collects event logs from there.
 

@@ -1,8 +1,13 @@
 ---
 description: Modify, enrich or drop your records
+noRobotsIndex: true
 ---
 
 # Filter
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 In production environments you need full control of the data you're collecting.
 Filtering lets you alter the collected data before delivering it to a destination.

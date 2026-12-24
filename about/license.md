@@ -1,9 +1,14 @@
 ---
 title: License
 description: Fluent Bit license description
+noRobotsIndex: true
 ---
 
 # License
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](http://fluentbit.io), including its core, plugins, and tools are
 distributed under the terms of the

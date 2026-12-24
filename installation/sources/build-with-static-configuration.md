@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Build with static configuration
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](https://fluentbit.io) in normal operation mode is configurable through
 [text files](/installation/configuration/file.md)

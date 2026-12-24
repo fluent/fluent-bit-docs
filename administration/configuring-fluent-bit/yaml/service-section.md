@@ -1,3 +1,12 @@
+---
+noRobotsIndex: true
+---
+
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
+
 ## Service Section
 
 The `service` section defines global properties of the service. The available configuration keys are:

@@ -1,8 +1,13 @@
 ---
 description: Data processing with reliability
+noRobotsIndex: true
 ---
 
 # Buffer
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The [`buffer`](../buffering.md) phase in the pipeline aims to provide a unified and
 persistent mechanism to store your data, using the primary in-memory model or the

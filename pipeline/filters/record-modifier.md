@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Record Modifier
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Record Modifier_ [filter](pipeline/filters.md) plugin lets you append
 fields to a record, or exclude specific fields.

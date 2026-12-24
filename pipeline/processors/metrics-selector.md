@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Metrics Selector
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **metric_selector** processor allows you to select metrics to include or exclude (similar to the `grep` filter for logs).
 
