@@ -1,8 +1,13 @@
 ---
 description: Send logs to a remote UDP server
+noRobotsIndex: true
 ---
 
 # UDP
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _UDP_ output plugin lets you send records to a remote UDP server. The payload can be formatted in different ways as required.
 

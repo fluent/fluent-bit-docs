@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Environment variables
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The `env` section of YAML configuration files lets you define environment variables. These variables can then be used to dynamically replace values throughout your configuration using the `${VARIABLE_NAME}` syntax.
 

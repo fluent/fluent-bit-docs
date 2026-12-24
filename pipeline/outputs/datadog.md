@@ -1,8 +1,13 @@
 ---
 description: Send logs to Datadog
+noRobotsIndex: true
 ---
 
 # Datadog
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Datadog_ output plugin lets you ingest your logs into [Datadog](https://www.datadoghq.com/).
 

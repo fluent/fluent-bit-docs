@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Output formats
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Some output plugins have a `format` configuration parameter. Supported values vary by plugin:
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # New Relic
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _New Relic_ output plugin lets you send logs to New Relic.
 

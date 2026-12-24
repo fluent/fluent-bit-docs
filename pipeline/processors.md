@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Processors
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Processors are components that modify, transform, or enhance the data that flows through Fluent Bit.
 
