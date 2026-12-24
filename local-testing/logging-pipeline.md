@@ -68,7 +68,7 @@ services:
       - discovery.type=single-node
       - xpack.security.enabled=false
     healthcheck:
-      test: ["CMD-SHELL", "curl -fs localhost:9200/_cluster/health"]
+      test: ["CMD-SHELL", "curl -fs 'localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s'"]
       interval: 5s
       retries: 30
 ```
@@ -95,7 +95,7 @@ services:
       - discovery.type=single-node
       - xpack.security.enabled=false
     healthcheck:
-      test: ["CMD-SHELL", "curl -fs localhost:9200/_cluster/health"]
+      test: ["CMD-SHELL", "curl -fs 'localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s'"]
       interval: 5s
       retries: 30
 ```
@@ -107,7 +107,7 @@ Fluent Bit starts after Elasticsearch is ready to receive data.
 
 {% hint style="warning" %}
 
-This example turns off Elasticsearch security and accepts connections only from your own machine. Use it only for local testing.
+This example turns off Elasticsearch security and publishes its port only on `127.0.0.1`. Use it only for local testing. In Docker Engine versions earlier than 28.0.0, other hosts on the same network segment can still reach that port. Use version 28.0.0 or later, or run the example on a network that you trust.
 
 {% endhint %}
 
