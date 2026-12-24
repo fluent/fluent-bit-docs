@@ -1,8 +1,13 @@
 ---
 description: Exit Fluent Bit after a number of flushes, records, or seconds.
+noRobotsIndex: true
 ---
 
 # Exit
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _exit_ plugin is a utility plugin which causes Fluent Bit to exit after one of the following occurs:
 

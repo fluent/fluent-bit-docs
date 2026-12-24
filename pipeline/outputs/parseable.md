@@ -1,8 +1,13 @@
 ---
 description: Send logs, metrics, and traces to Parseable
+noRobotsIndex: true
 ---
 
 # Parseable
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Stream logs, metrics, and traces to [Parseable](https://www.parseable.com) by utilizing the [OpenTelemetry plugin](opentelemetry.md) to send telemetry data to the Parseable OpenTelemetry-compatible Ingestor endpoints.
 

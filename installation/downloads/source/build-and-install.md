@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Build and install
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](https://fluentbit.io) uses [CMake](https://cmake.org) as its build system.
 

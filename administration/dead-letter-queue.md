@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Dead letter queue
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The dead letter queue preserves [chunks](../pipeline/buffering.md#chunks) that Fluent Bit fails to deliver to output destinations. Instead of losing this data, Fluent Bit copies the rejected chunks to a dedicated storage location for future analysis and troubleshooting.
 

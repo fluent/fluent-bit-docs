@@ -1,8 +1,13 @@
 ---
 description: Create flexible routing rules
+noRobotsIndex: true
 ---
 
 # Routing
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Routing is a core feature that lets you route your data through filters and then to one or multiple destinations. Fluent Bit provides multiple routing mechanisms:
 

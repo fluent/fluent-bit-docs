@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Ingest records manually
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 There are some cases where Fluent Bit library is used to send records from the caller application to some destination. This process is called _manual data ingestion_.
 

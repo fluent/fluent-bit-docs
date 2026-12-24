@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Observe
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Use the [HTTP output plugin](./http.md) to flush your records [into Observe](https://docs.observeinc.com/docs/fluent-bit). It issues a POST request with the data records in [MessagePack](https://msgpack.org) (or JSON) format.
 

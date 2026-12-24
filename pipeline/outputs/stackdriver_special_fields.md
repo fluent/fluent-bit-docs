@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Stackdriver special fields
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 When the [google-logging-agent](https://docs.cloud.google.com/logging/docs/agent) receives a structured log record, it treats [some fields](https://docs.cloud.google.com/logging/docs/agent/logging/configuration#special-fields) specially, allowing users to set specific fields in the LogEntry object that get written to the Logging API.
 

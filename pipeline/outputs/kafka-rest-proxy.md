@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Kafka REST proxy
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Kafka rest_ (`kafka-rest`) output plugin lets you flush your records into a [Kafka REST Proxy](https://docs.confluent.io/platform/current/kafka-rest/index.html) server. The following instructions assume you have an operational Kafka REST Proxy and Kafka services running in your environment.
 

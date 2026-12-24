@@ -1,5 +1,13 @@
+---
+noRobotsIndex: true
+---
+
 
 # HTTP
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _HTTP_ input plugin lets Fluent Bit open an HTTP port that you can then route data to in a dynamic way.
 

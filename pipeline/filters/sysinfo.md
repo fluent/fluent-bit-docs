@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Sysinfo
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Sysinfo_ filter lets you append system information like the Fluent Bit version or hostname.
 

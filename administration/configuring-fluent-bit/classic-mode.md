@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Classic configuration files
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 {% hint style="info" %}
 Fluent Bit classic mode configuration will be deprecated at the end of 2026.

@@ -1,8 +1,13 @@
 ---
 description: Use Wasm programs as a filter.
+noRobotsIndex: true
 ---
 
 # Wasm
+
+{% hint style="warning" %}
+Fluent Bit 4.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Wasm_ filter lets you modify the incoming records using [Wasm](https://webassembly.org/) technology.
 
