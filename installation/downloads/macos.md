@@ -178,3 +178,9 @@ You will see an output similar to this:
 ```
 
 To halt the process, press `ctrl-c` in the terminal.
+
+## Next steps
+
+- [Configure Fluent Bit](../../administration/configuring-fluent-bit.md) to collect, process, and send your data.
+- [Run a logging pipeline locally](../../local-testing/logging-pipeline.md) with Docker Compose.
+- [Monitor Fluent Bit](../../administration/monitoring.md) with its built-in HTTP server.

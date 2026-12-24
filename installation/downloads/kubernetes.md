@@ -18,6 +18,16 @@ When Fluent Bit runs, it reads, parses, and filters the logs of every pod. In ad
 
 The Kubernetes filter plugin talks to the Kubernetes API Server to retrieve relevant information such as the `pod_id`, `labels`, and `annotations`. Other fields, such as `pod_name`, `container_id`, and `container_name`, are retrieved locally from the log file names. All of this is handled automatically, and no intervention is required from a configuration aspect.
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- A running Kubernetes cluster.
+- [`kubectl`](https://kubernetes.io/docs/tasks/tools/) configured to connect to the cluster.
+- [Helm](https://helm.sh/docs/intro/install/) installed.
+- Permission to manage DaemonSets, Services, ConfigMaps, service accounts, cluster roles, and cluster role bindings.
+- Permission to manage Secrets in the target namespace, because Helm stores its release data in Secrets by default.
+
 ## Installation
 
 Fluent Bit should be deployed as a DaemonSet, so it will be available on every node of your Kubernetes cluster.
@@ -200,3 +210,10 @@ By default, Fluent Bit waits for three minutes (30 seconds x 6 times). If it's n
 
 {% endtab %}
 {% endtabs %}
+
+## Next steps
+
+- [Configure the Kubernetes filter](../../pipeline/filters/kubernetes.md) to control how Fluent Bit adds metadata to your logs.
+- [Choose an output](../../pipeline/outputs.md) to send your logs to. The default chart values send them to Elasticsearch.
+- [Collect Kubernetes events](../../pipeline/inputs/kubernetes-events.md) in addition to container logs. In the Helm chart values, set `rbac.eventsAccess` to `true` so that Fluent Bit can read events.
+- [Monitor Fluent Bit](../../administration/monitoring.md) with its built-in HTTP server.

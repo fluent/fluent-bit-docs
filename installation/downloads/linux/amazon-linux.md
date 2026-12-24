@@ -5,6 +5,14 @@ Fluent Bit is distributed as the `fluent-bit` package and is available for Amazo
 - x86_64
 - aarch64 / arm64v8
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- An instance that runs Amazon Linux 2 or Amazon Linux 2023.
+- A user account with `sudo` access.
+- Network access to `packages.fluentbit.io`.
+
 ## Install on Amazon EC2
 
 To install Fluent Bit and related AWS output plugins on Amazon Linux 2 on EC2 using AWS Systems Manager, follow [this AWS guide](https://github.com/aws/aws-for-fluent-bit/tree/mainline/examples/fluent-bit/systems-manager-ec2).
@@ -92,3 +100,9 @@ sudo journalctl -u fluent-bit -f
 ```
 
 <!-- markdownlint-enable MD029 -->
+
+## Next steps
+
+- [Configure Fluent Bit](../../../administration/configuring-fluent-bit.md) to collect, process, and send your data. The service reads its configuration from `/etc/fluent-bit/fluent-bit.conf`.
+- [Validate your data and structure](../../../local-testing/validating-your-data-and-structure.md) before you deploy your configuration.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.
