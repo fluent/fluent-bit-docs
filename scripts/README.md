@@ -172,6 +172,24 @@ Lists changed Markdown files, one per line.
 done
 ```
 
+## Command line reference check
+
+### `check-cli-reference.sh`
+
+Checks that the [command line reference](../administration/configuring-fluent-bit/command-line.md) lists the same flags as a Fluent Bit release. The script compares the page with `fluent-bit --help` from the release container image, and checks that the release accepts every flag on the page. Descriptions are written by hand, so update the page when the script reports a difference.
+
+**Usage:**
+
+```bash
+./scripts/check-cli-reference.sh [version]
+```
+
+**Parameters:**
+
+- `version` (optional): The release to check, for example `5.2.2`. Defaults to the latest stable version named in `installation/downloads/windows.md`
+
+The `cli-reference.yaml` workflow runs this script when a pull request changes the page, the script, or `installation/downloads/windows.md`. The release process updates the version in `windows.md`, so the page is checked against each new release.
+
 ## Markdown format
 
 Configuration examples should be formatted using Gitbook-style tabs:

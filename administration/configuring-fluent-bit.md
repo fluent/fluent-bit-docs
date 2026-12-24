@@ -20,7 +20,7 @@ The following table describes the unit sizes you can use and what they mean.
 
 ## Command line interface
 
-Fluent Bit exposes most of its configuration features through the command line interface. Use the `-h` or `--help` flag to see a list of available options.
+Fluent Bit exposes most of its configuration features through the command line interface. Use the `-h` or `--help` flag to see a list of available options, or see the [command line reference](configuring-fluent-bit/command-line.md).
 
 ```shell
 # Podman container tooling.
