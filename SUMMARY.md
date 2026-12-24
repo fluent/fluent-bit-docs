@@ -13,6 +13,10 @@
 * [Key concepts](concepts/key-concepts.md)
 * [Data pipeline](concepts/data-pipeline.md)
 
+## Getting started
+
+* [Get started with Fluent Bit](getting-started/quickstart.md)
+
 ## Installation
 
 * [Download and install Fluent Bit](installation/downloads.md)
