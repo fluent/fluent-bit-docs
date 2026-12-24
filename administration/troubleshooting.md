@@ -5,6 +5,9 @@
 - [Dead letter queue: preserve failed chunks](#dead-letter-queue)
 - [Tap: generate events or records](#tap)
 - [Dump internals signal](#dump-internals-and-signal)
+- [Get help](#get-help)
+
+For answers to common questions, see [Frequently asked questions](faq.md).
 
 ## Dead letter queue
 
@@ -477,3 +480,10 @@ Fluent Bit relies on a custom storage layer interface designed for hybrid buffer
 | `fs chunks` | | Total number of Chunks filesystem based. |
 | | `up` | Total number of filesystem chunks up in memory. |
 | | `down` | Total number of filesystem chunks down (not loaded in memory). |
+
+## Get help
+
+- **Ask questions:** use [GitHub Discussions](https://github.com/fluent/fluent-bit/discussions), or join the [CNCF Slack workspace](https://slack.cncf.io) and post in the `#fluent-bit` channel.
+- **Report a bug or request a feature:** open a [GitHub issue](https://github.com/fluent/fluent-bit/issues). Include your Fluent Bit version, a configuration that reproduces the problem, and the log output. Remove passwords, tokens, and other private data first.
+- **Report a problem with this documentation:** open an issue in the [documentation repository](https://github.com/fluent/fluent-bit-docs/issues).
+- **Report a security vulnerability:** don't open a public issue. Follow the [security policy](https://github.com/fluent/fluent-bit/security/policy) to report it privately.
