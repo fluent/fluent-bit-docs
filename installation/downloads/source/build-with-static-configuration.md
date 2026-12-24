@@ -85,3 +85,8 @@ $ bin/fluent-bit
 ...
 [0] cpu.local: [1539984752.000347547, {"cpu_p"=>0.750000, "user_p"=>0.500000, "system_p"=>0.250000, "cpu0.p_cpu"=>1.000000, "cpu0.p_user"=>1.000000, "cpu0.p_system"=>0.000000, "cpu1.p_cpu"=>0.000000, "cpu1.p_user"=>0.000000, "cpu1.p_system"=>0.000000, "cpu2.p_cpu"=>0.000000, "cpu2.p_user"=>0.000000, "cpu2.p_system"=>0.000000, "cpu3.p_cpu"=>1.000000, "cpu3.p_user"=>1.000000, "cpu3.p_system"=>0.000000}]
 ```
+
+## Next steps
+
+- [Validate your data and structure](../../../local-testing/validating-your-data-and-structure.md) before you build a configuration into the binary.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.

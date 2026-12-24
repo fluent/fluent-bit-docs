@@ -12,6 +12,14 @@ For CentOS 9 and later, Fluent Bit uses [CentOS Stream](https://www.centos.org/c
 
 The recommended secure deployment approach is to use the following instructions:
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- A CentOS Stream system, or a compatible system that uses the AlmaLinux or Rocky Linux packages.
+- A user account with `sudo` access.
+- Network access to `packages.fluentbit.io`.
+
 ## CentOS 8
 
 CentOS 8 is now end-of-life, so the default Yum repositories are unavailable.
@@ -127,3 +135,9 @@ enabled=1
 CentOS 9 and later will no longer be compatible with RHEL 9 as it might track more recent dependencies. Alternative AlmaLinux and RockyLinux repositories are available.
 
 See the previous guidance.
+
+## Next steps
+
+- [Configure Fluent Bit](../../../administration/configuring-fluent-bit.md) to collect, process, and send your data. The service reads its configuration from `/etc/fluent-bit/fluent-bit.conf`.
+- [Validate your data and structure](../../../local-testing/validating-your-data-and-structure.md) before you deploy your configuration.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.

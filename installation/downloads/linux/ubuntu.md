@@ -4,6 +4,18 @@ Fluent Bit is distributed as the `fluent-bit` package and is available for long-
 
 The recommended secure deployment approach is to use the following instructions.
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- A supported Ubuntu release: 26.04, 24.04, or 22.04.
+- A user account with `sudo` access.
+- The `ca-certificates`, `curl`, and `gpg` packages. Minimal installations might not include them. To install them, run the following command:
+
+  ```shell
+  sudo apt-get update && sudo apt-get install ca-certificates curl gpg
+  ```
+
 ## Server GPG key
 
 Add the Fluent Bit server GPG key to your keyring to ensure you can get the correct signed packages.
@@ -106,3 +118,9 @@ sudo systemctl stop fluent-bit
 sudo apt-get install --only-upgrade fluent-bit
 sudo systemctl start fluent-bit
 ```
+
+## Next steps
+
+- [Configure Fluent Bit](../../../administration/configuring-fluent-bit.md) to collect, process, and send your data. The service reads its configuration from `/etc/fluent-bit/fluent-bit.conf`.
+- [Validate your data and structure](../../../local-testing/validating-your-data-and-structure.md) before you deploy your configuration.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.

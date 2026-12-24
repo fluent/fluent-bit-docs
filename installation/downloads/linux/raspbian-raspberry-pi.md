@@ -6,6 +6,18 @@ Fluent Bit is distributed as the `fluent-bit` package and is available for [Rasp
 - Raspbian Bullseye (11)
 - Raspbian Buster (10)
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- One of the listed Raspbian versions. The packages are built for 32-bit (`armhf`) systems.
+- A user account with `sudo` access.
+- The `ca-certificates`, `curl`, and `gnupg` packages. Minimal installations might not include them. To install them, run the following command:
+
+  ```shell
+  sudo apt-get update && sudo apt-get install ca-certificates curl gnupg
+  ```
+
 ## Server GPG key
 
 The first step is to add the Fluent Bit server GPG key to your keyring so you can get Fluent Bit signed packages:
@@ -95,3 +107,9 @@ The default Fluent Bit configuration collects CPU usage metrics and sends the re
 ```shell
 sudo journalctl -u fluent-bit -f
 ```
+
+## Next steps
+
+- [Configure Fluent Bit](../../../administration/configuring-fluent-bit.md) to collect, process, and send your data. The service reads its configuration from `/etc/fluent-bit/fluent-bit.conf`.
+- [Validate your data and structure](../../../local-testing/validating-your-data-and-structure.md) before you deploy your configuration.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.
