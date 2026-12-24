@@ -60,49 +60,43 @@ The default configuration of Fluent Bit ensures the following:
 
 ## Windows deployment
 
-Fluent Bit v1.5.0 and later supports deployment to Windows pods.
+You can deploy Fluent Bit as a DaemonSet on Windows nodes. Fluent Bit publishes [Windows container images](docker.md) for Windows Server 2022 and Windows Server 2025. Use the image that matches the Windows Server version of your nodes.
 
 ### Log files overview
 
-When deploying Fluent Bit to Kubernetes, there are three log files that you need to pay attention to.
+When deploying Fluent Bit to Windows nodes that use the `containerd` runtime, there are three log locations that you need to pay attention to:
 
-- `C:\k\kubelet.err.log`
+- `C:\var\log\containers\<pod>_<namespace>_<container>-<container_id>.log`
 
-  This is the error log file from kubelet daemon running on host. Retain this file for future troubleshooting, including debugging deployment failures.
+  This is the main log file you need to watch. Configure Fluent Bit to follow this file. It's a symlink to a log file in `C:\var\log\pods`, with some additional metadata in the file's name.
 
-- `C:\var\log\containers\<pod>_<namespace>_<container>-<docker>.log`
+- `C:\var\log\pods`
 
-  This is the main log file you need to watch. Configure Fluent Bit to follow this file. It's a symlink to the Docker log file in `C:\ProgramData\`, with some additional metadata on the file's name.
+  This directory contains the log files that the container runtime writes. Normally you don't directly read from this directory, but you need to make sure that it's visible to Fluent Bit.
 
-- `C:\ProgramData\Docker\containers\<docker>\<docker>.log`
+- `C:\var\log\kubelet\kubelet.err.log`
 
-  This is the log file produced by Docker. Normally you don't directly read from this file, but you need to make sure that this file is visible from Fluent Bit.
+  This is the error log file from the `kubelet` process running on the host. Retain this file for future troubleshooting, including debugging deployment failures. Its location depends on how your cluster was set up. For example, some clusters use `C:\k\kubelet.err.log`.
 
-Typically, your deployment YAML contains the following volume configuration.
+Typically, your deployment YAML contains the following image, node selector, and volume configuration:
 
 ```yaml
 spec:
+  nodeSelector:
+    kubernetes.io/os: windows
   containers:
   - name: fluent-bit
-    image: my-repo/fluent-bit:1.8.4
+    image: fluent/fluent-bit:windows-2022-5.2.2
     volumeMounts:
-    - mountPath: C:\k
-      name: k
     - mountPath: C:\var\log
       name: varlog
-    - mountPath: C:\ProgramData
-      name: progdata
   volumes:
-  - name: k
-    hostPath:
-      path: C:\k
   - name: varlog
     hostPath:
       path: C:\var\log
-  - name: progdata
-    hostPath:
-      path: C:\ProgramData
 ```
+
+If your `kubelet` log file is in another directory, mount that directory too. If your nodes use a Docker-based runtime, also mount the directory where Docker stores container logs, which is `C:\ProgramData\docker\containers` by default.
 
 ### Configure Fluent Bit
 
@@ -112,36 +106,29 @@ Assuming the basic volume configuration described previously, you can apply one 
 {% tab title="fluent-bit.yaml" %}
 
 ```yaml
-parsers:
-    - name: docker
-      format: json
-      time_key: time
-      time_format: '%Y-%m-%dT%H:%M:%S.%L'
-      time_keep: true
-
 pipeline:
-    inputs:
-        - name: tail
-          tag: kube.*
-          path: 'C:\\var\\log\\containers\\*.log'
-          parser: docker
-          db: 'C:\\fluent-bit\\tail_docker.db'
-          mem_buf_limit: 7MB
-          refresh_interval: 10
+  inputs:
+    - name: tail
+      tag: kube.*
+      path: 'C:\\var\\log\\containers\\*.log'
+      multiline.parser: docker, cri
+      db: 'C:\\fluent-bit\\tail_containers.db'
+      mem_buf_limit: 7MB
+      refresh_interval: 10
 
-        - name: tail
-          tag: kube.error
-          path: 'C:\\k\\kubelet.err.log'
-          db: 'C:\\fluent-bit\\tail_kubelet.db'
+    - name: tail
+      tag: kubelet.err
+      path: 'C:\\var\\log\\kubelet\\kubelet.err.log'
+      db: 'C:\\fluent-bit\\tail_kubelet.db'
 
-    filters:
-        - name: kubernetes
-          match: kube.*
-          kube_url: 'https://kubernetes.default.svc.cluster.local:443'
+  filters:
+    - name: kubernetes
+      match: kube.*
+      kube_url: 'https://kubernetes.default.svc.cluster.local:443'
 
-    outputs:
-        - name: stdout
-          match: '*'
+  outputs:
+    - name: stdout
+      match: '*'
 ```
 
 {% endtab %}
@@ -149,45 +136,35 @@ pipeline:
 {% tab title="fluent-bit.conf" %}
 
 ```text
-fluent-bit.conf: |
-    [SERVICE]
-      Parsers_File      C:\\fluent-bit\\parsers.conf
+[INPUT]
+  Name              tail
+  Tag               kube.*
+  Path              C:\\var\\log\\containers\\*.log
+  Multiline.Parser  docker, cri
+  DB                C:\\fluent-bit\\tail_containers.db
+  Mem_Buf_Limit     7MB
+  Refresh_Interval  10
 
-    [INPUT]
-      Name              tail
-      Tag               kube.*
-      Path              C:\\var\\log\\containers\\*.log
-      Parser            docker
-      DB                C:\\fluent-bit\\tail_docker.db
-      Mem_Buf_Limit     7MB
-      Refresh_Interval  10
+[INPUT]
+  Name              tail
+  Tag               kubelet.err
+  Path              C:\\var\\log\\kubelet\\kubelet.err.log
+  DB                C:\\fluent-bit\\tail_kubelet.db
 
-    [INPUT]
-      Name              tail
-      Tag               kubelet.err
-      Path              C:\\k\\kubelet.err.log
-      DB                C:\\fluent-bit\\tail_kubelet.db
+[FILTER]
+  Name              kubernetes
+  Match             kube.*
+  Kube_URL          https://kubernetes.default.svc.cluster.local:443
 
-    [FILTER]
-      Name              kubernetes
-      Match             kube.*
-      Kube_URL          https://kubernetes.default.svc.cluster.local:443
-
-    [OUTPUT]
-      Name  stdout
-      Match *
-
-parsers.conf: |
-    [PARSER]
-        Name         docker
-        Format       json
-        Time_Key     time
-        Time_Format  %Y-%m-%dT%H:%M:%S.%L
-        Time_Keep    On
+[OUTPUT]
+  Name   stdout
+  Match  *
 ```
 
 {% endtab %}
 {% endtabs %}
+
+The built-in `docker` and `cri` [multiline parsers](../../pipeline/parsers/multiline-parsing.md) detect the log format and join lines that the container runtime split.
 
 ### Mitigate unstable network on Windows pods
 
