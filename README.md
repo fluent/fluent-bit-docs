@@ -43,6 +43,13 @@ For more details about changes in each release, refer to the [official release n
 
 If you are upgrading from Fluent Bit `5.1` or an earlier series, review [What's new in Fluent Bit v5](installation/whats-new-in-fluent-bit-v5.md) and [Upgrade notes](installation/upgrade-notes.md).
 
+## Get help
+
+- **Ask questions:** use [GitHub Discussions](https://github.com/fluent/fluent-bit/discussions), or join the [CNCF Slack workspace](https://slack.cncf.io) and post in the `#fluent-bit` channel.
+- **Report a bug or request a feature:** open a [GitHub issue](https://github.com/fluent/fluent-bit/issues).
+- **Report a problem with this documentation:** open an issue in the [documentation repository](https://github.com/fluent/fluent-bit-docs/issues).
+- **Report a security vulnerability:** don't open a public issue. Follow the [security policy](https://github.com/fluent/fluent-bit/security/policy) to report it privately.
+
 ## Fluent Bit, Fluentd, and CNCF
 
 Fluent Bit is a [CNCF](https://www.cncf.io/) graduated sub-project under the umbrella of [Fluentd](https://www.fluentd.org).
