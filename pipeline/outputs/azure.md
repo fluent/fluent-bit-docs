@@ -1,8 +1,13 @@
 ---
 description: Send logs, metrics to Azure Log Analytics
+noRobotsIndex: true
 ---
 
 # Azure Log Analytics
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The Azure output plugin lets you ingest your records into [Azure Log Analytics](https://azure.microsoft.com/en-us/services/log-analytics/) service.
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Random
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Random_ input plugin generates random value samples using the device interface `/dev/urandom`. If that interface is unavailable, it uses a Unix timestamp as a value.
 

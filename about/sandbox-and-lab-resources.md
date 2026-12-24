@@ -2,9 +2,14 @@
 description: >-
   An overview of free public resources for sandbox and labs for learning how to
   best operate, use, and have success with Fluent Bit.
+noRobotsIndex: true
 ---
 
 # Sandbox and lab resources
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 <img referrerpolicy="no-referrer-when-downgrade" src="https://static.scarf.sh/a.png?x-pxid=83d7b072-bdfc-4f7d-810d-3ab42267ff54" />
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Elasticsearch
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Elasticsearch_ input plugin handles both Elasticsearch and OpenSearch Bulk API requests.
 

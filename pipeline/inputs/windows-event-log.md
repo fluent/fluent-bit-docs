@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Windows Event logs (winlog)
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Windows Event logs_ (`winlog`) input plugin lets you read Windows Event logs.
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Configuring parsers
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 You can use parsers to transform unstructured log entries into structured log entries, which makes it easier to process and further filter those logs.
 

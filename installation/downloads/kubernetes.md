@@ -1,8 +1,13 @@
 ---
 description: Kubernetes Production Grade Log Processor
+noRobotsIndex: true
 ---
 
 # Kubernetes
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](http://fluentbit.io) is a lightweight and extensible log processor with full support for Kubernetes:
 

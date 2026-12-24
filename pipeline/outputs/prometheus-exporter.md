@@ -1,8 +1,13 @@
 ---
 description: An output plugin to expose Prometheus Metrics
+noRobotsIndex: true
 ---
 
 # Prometheus exporter
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Prometheus exporter_ lets you take metrics from Fluent Bit and expose them so a Prometheus instance can scrape them.
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Nest
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Nest_ filter plugin lets you operate on or with nested data. Its modes of operation are:
 

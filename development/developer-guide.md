@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Contribution guide for beginners
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 If you have some knowledge of C, this guide should help you understand how to make code changes to Fluent Bit.
 

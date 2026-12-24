@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Changelog
+
+{% hint style="warning" %}
+Fluent Bit 4.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 This page details new additions to the stream processor engine in major release versions of Fluent Bit.
 
