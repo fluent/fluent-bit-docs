@@ -12,6 +12,7 @@
 
 * [Key concepts](concepts/key-concepts.md)
 * [Data pipeline](concepts/data-pipeline.md)
+* [Glossary](concepts/glossary.md)
 
 ## Getting started
 
@@ -74,6 +75,7 @@
 * [Scheduling and retries](administration/scheduling-and-retries.md)
 * [TLS](administration/transport-security.md)
 * [Troubleshooting](administration/troubleshooting.md)
+* [Frequently asked questions](administration/faq.md)
 
 ## Local testing
 

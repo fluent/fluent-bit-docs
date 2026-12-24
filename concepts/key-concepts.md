@@ -14,6 +14,8 @@ Before diving into [Fluent Bit](https://fluentbit.io) you might want to get acqu
 - Match
 - Structured Message
 
+For short definitions of these and other terms, see the [Glossary](glossary.md).
+
 ## Events or records
 
 Every incoming piece of data that belongs to a log, metric, trace, or profile that's retrieved by Fluent Bit is considered an _Event_ or a _Record_.
