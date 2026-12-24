@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Monitoring
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit comes with a built-in HTTP Server that can be used to query internal information and monitor metrics of each running plugin.
 

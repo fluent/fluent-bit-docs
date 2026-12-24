@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Configuration
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit is flexible enough to be configured either from the command line or through a configuration file. For production environments, we strongly recommend to use the configuration file approach.
 

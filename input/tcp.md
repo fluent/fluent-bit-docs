@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # TCP
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **tcp** input plugin allows to listen for JSON messages through a network interface \(TCP port\).
 

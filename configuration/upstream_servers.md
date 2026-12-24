@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Upstream Servers
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 It's common that Fluent Bit [output plugins](../output/) aims to connect to external services to deliver the logs over the network, this is the case of [HTTP](../output/http.md), [Elasticsearch](../output/elasticsearch.md) and [Forward](../output/forward.md) within others. Being able to connect to one node \(host\) is normal and enough for more of the use cases, but there are other scenarios where balancing across different nodes is required. The _Upstream_ feature provides such capability.
 

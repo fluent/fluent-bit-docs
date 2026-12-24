@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Unit Tests
+
+{% hint style="warning" %}
+Fluent Bit 1.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](http://fluentbit.io) comes with some unit test programs that uses the _library_ mode to ingest data and test the output. The tests are based on [Google Test](https://code.google.com/p/googletest/) suite and requires a C++ compiler.
 
