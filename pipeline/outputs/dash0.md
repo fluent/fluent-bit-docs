@@ -1,8 +1,13 @@
 ---
 description: Send logs to Dash0
+noRobotsIndex: true
 ---
 
 # Dash0
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Stream logs to [Dash0](https://www.dash0.com) by utilizing the [OpenTelemetry plugin](opentelemetry.md) to send data to the Dash0 log ingress.
 

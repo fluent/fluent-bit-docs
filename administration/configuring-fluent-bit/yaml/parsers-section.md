@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Parsers
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Parsers enable Fluent Bit components to transform unstructured data into a structured internal representation. You can define YAML parsers either directly in the main configuration file or in separate external files for better organization.
 

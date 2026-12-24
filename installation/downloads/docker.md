@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Docker
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit container images are available on Docker Hub ready for production usage. Current available images can be deployed in multiple architectures.
 

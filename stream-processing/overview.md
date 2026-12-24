@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Overview
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Stream processing is a feature that lets you query continuous data streams while they're still in the log processor. Fluent Bit uses a streaming SQL engine for this process.
 

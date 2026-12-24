@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Standard input
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Standard input_ plugin supports retrieving a message stream from the standard input interface (`stdin`) of the Fluent Bit process.
 To use it, specify the plugin name as the input. For example:

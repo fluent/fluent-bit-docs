@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Tutorial
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Follow this tutorial to learn more about stream processing.
 

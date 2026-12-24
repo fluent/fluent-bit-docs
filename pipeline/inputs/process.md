@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Process metrics
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Process metrics_ input plugin lets you check how healthy a process is. It does so by performing service checks at specified intervals.
 
