@@ -26,6 +26,7 @@ Fluent Bit exposes the following configuration properties.
 | `auth_type`                            | Specify the type to authenticate against the service. Supported values: `key`, `sas`.                                                                                                                                                                                                  | `key`                         |
 | `auto_create_container`                | If `container_name` doesn't exist in the remote service, enabling this option handles the exception and auto-creates the container.                                                                                                                                                    | `true`                        |
 | `azure_blob_buffer_key`                | Set the Azure Blob buffer key which needs to be specified when using multiple instances of Azure Blob output plugin and buffering is enabled.                                                                                                                                          | `key`                         |
+| `blob_name`                            | Template for the blob name of log records. Supports the tokens of [path templating](#path-templating). Defaults to the tag. See [Blob name templating](#blob-name-templating).                                                                                                         | _none_                        |
 | `blob_type`                            | Specify the desired blob type. Supported values: `appendblob`, `blockblob`.                                                                                                                                                                                                            | `appendblob`                  |
 | `blob_uri_length`                      | Set the length of the generated blob URI used when creating and uploading objects to Azure Blob Storage.                                                                                                                                                                               | `64`                          |
 | `buffer_dir`                           | Specifies the location of directory where the buffered data will be stored.                                                                                                                                                                                                            | `/tmp/fluent-bit/azure-blob/` |
@@ -90,6 +91,35 @@ pipeline:
 ```
 
 If a chunk arrives with the tag `kube.var.log.containers.app-default`, this configuration creates blobs under `kube/app-default/2025/12/16/05/042/abcd1234/...`.
+
+### Blob name templating
+
+By default, the blob name of log records is the tag. With append blobs and a stable `path`, each tag maps to one blob. Block blobs get a random suffix and a timestamp on each upload, and a `path` that changes, for example with time tokens, also produces more blobs for one tag. Set `blob_name` to a template that uses the same tokens as [path templating](#path-templating). The result is the blob name inside the `path` prefix. Leading and trailing `/` are removed, and a `/` inside the name is kept as a directory separator.
+
+For example, with the tag `fb.my-namespace.my-pod.my-container`, the following configuration writes to `my-pod/my-container.log`:
+
+```yaml
+pipeline:
+  outputs:
+    - name: azure_blob
+      match: '*'
+      account_name: YOUR_ACCOUNT_NAME
+      shared_key: YOUR_SHARED_KEY
+      container_name: logs
+      tls: on
+      blob_name: "$TAG[2]/$TAG[3].log"
+```
+
+The following rules apply to `blob_name`:
+
+- **Empty result:** the template must resolve to a non-empty name. A result made only of slashes is also empty, because leading and trailing `/` are trimmed first. An empty name doesn't depend on time, so retrying can't help. Fluent Bit logs `cannot resolve 'blob_name' for tag '<tag>'` Without buffering, the chunk is dropped at once, without retries. With `buffering_enabled`, the upload is retried like any other failed upload, up to `scheduler_max_retries` times, and then the buffer file is marked inactive, or deleted if `delete_on_max_upload_error` is set.
+- **Tokens that expand to nothing:** an out-of-range `$TAG[n]` expands to an empty string. For example, `a/$TAG[9]/b` becomes `a//b`. Other `$name` tokens, such as `$INDEX` or a record key, aren't supported. The template is expanded without a record, so they resolve to an empty string. Don't use them in `blob_name`.
+- **Time tokens:** `strftime` directives use the time of the upload attempt in UTC, not the record timestamp. For log records, `path` is resolved with the same time, so both agree. As in `path`, `%3N`, `%9N`, and `%L` are replaced only at their first occurrence, and a later occurrence is passed to `strftime` as is, so use each of them at most once. Each upload attempt, including a retry, resolves the template again, so a retried upload can move to a different date blob. With `buffering_enabled`, records buffered shortly before midnight can end up in the next day's blob.
+- **`$UUID`:** a new value is generated on every upload attempt, including each retry. It's independent of any `$UUID` in `path`. Avoid `$UUID` with `blob_type` set to `appendblob` unless you want a new blob for each attempt.
+- **Encoding:** in the request URL, every character except letters, digits, `-`, `_`, `.`, `~`, and `/` is percent-encoded, including legal URL characters such as `:`, `@`, `=`, and `+`. The stored blob name keeps the original characters.
+- **Block blobs:** `blob_name` also applies when `blob_type` is `blockblob`, but the blob isn't named exactly as the template result. The name is `<result>.<random>.<epoch-ms>`, plus `.gz` or `.zst` with `compress_blob`. `<random>` is `blob_uri_length` characters, and `<epoch-ms>` is the upload time in Unix milliseconds. Buffering requires `blockblob`, so with `buffering_enabled` the name is never exactly the template result.
+- **`unify_tag`:** with `buffering_enabled` and `unify_tag`, `$TAG` expands to `fluentbit-buffer-file-unify-tag.log` instead of the record tag. `$TAG[n]` splits that value, so `$TAG[2]` and higher are always empty.
+- **Blob input:** `blob_name` doesn't apply to files sent by the [Blob](../inputs/blob.md) input.
 
 ## Get started
 
