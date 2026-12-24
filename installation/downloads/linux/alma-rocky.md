@@ -8,6 +8,14 @@ Fluent Bit supports the following architectures:
 - `aarch64`
 - `arm64v8`
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- A Rocky Linux or AlmaLinux system on one of the listed architectures.
+- A user account with `sudo` access.
+- Network access to `packages.fluentbit.io`.
+
 ## RHEL 9
 
 From CentOS 9 Stream and later, the CentOS dependencies will update more often than
@@ -77,3 +85,9 @@ The default Fluent Bit configuration collects CPU usage metrics and sends the re
 ```shell
 sudo journalctl -u fluent-bit -f
 ```
+
+## Next steps
+
+- [Configure Fluent Bit](../../../administration/configuring-fluent-bit.md) to collect, process, and send your data. The service reads its configuration from `/etc/fluent-bit/fluent-bit.conf`.
+- [Validate your data and structure](../../../local-testing/validating-your-data-and-structure.md) before you deploy your configuration.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.
