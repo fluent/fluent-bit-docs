@@ -24,7 +24,7 @@ Fluent Bit exposes most of its configuration features through the command line i
 
 ```shell
 # Podman container tooling.
-podman run -rm -ti fluent/fluent-bit --help
+podman run --rm -ti fluent/fluent-bit --help
 
 # Docker container tooling.
 docker run --rm -it fluent/fluent-bit --help
