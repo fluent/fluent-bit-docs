@@ -7,7 +7,7 @@ redirects:
     installation/windows: ./installation/downloads/windows.md
 
     # Inputs
-    input/collectd:        ./pipeline/inputs/
+    input/collectd:        ./pipeline/inputs/collectd.md
     input/cpu:             ./pipeline/inputs/cpu-metrics.md
     input/disk:            ./pipeline/inputs/disk-io-metrics.md
     #inputs/docker:          ./pipeline/inputs/
@@ -84,7 +84,7 @@ redirects:
     output/td:             ./pipeline/outputs/treasure-data.md
 
     # Processors
-    processor/metrics_selector:   ./pipeline/processors/metrics_selector.md
+    processor/metrics_selector:   ./pipeline/processors/metrics-selector.md
 
     # Other
     concepts/buffering: ./pipeline/buffering.md
