@@ -14,28 +14,9 @@ The following steps assume you are familiar with configuring Fluent Bit using te
 
 In your file system, prepare a specific directory that will be used as an entry point for the build system to lookup and parse the configuration files. This directory must contain a minimum of one configuration file, called `fluent-bit.conf`, that contains the required [`SERVICE`](../../../administration/configuring-fluent-bit/yaml/service-section.md), [`INPUT`](../../../pipeline/inputs.md), and [`OUTPUT`](../../../pipeline/outputs.md) sections.
 
-As an example, create a new `fluent-bit.yaml` file or `fluent-bit.conf` file:
+Static configuration mode supports only [classic configuration files](../../../administration/configuring-fluent-bit/classic-mode.md). The build ignores YAML files in this directory.
 
-{% tabs %}
-{% tab title="fluent-bit.yaml" %}
-
-```yaml
-service:
-  flush: 1
-  daemon: off
-  log_level: info
-
-pipeline:
-  inputs:
-    - name: cpu
-
-  outputs:
-    - name: stdout
-      match: '*'
-```
-
-{% endtab %}
-{% tab title="fluent-bit.conf" %}
+As an example, create a new `fluent-bit.conf` file:
 
 ```text
 [SERVICE]
@@ -51,9 +32,6 @@ pipeline:
   Match     *
 ```
 
-{% endtab %}
-{% endtabs %}
-
 This configuration calculates CPU metrics from the running system and prints them to the standard output interface.
 
 #### Build with custom configuration
@@ -68,7 +46,7 @@ This configuration calculates CPU metrics from the running system and prints the
    the configuration directory recently created:
 
    ```shell
-   cmake -DFLB_STATIC_CONF=/path/to/my/confdir/
+   cmake .. -DFLB_STATIC_CONF=/path/to/my/confdir/
    ```
 
 1. Build Fluent Bit:
