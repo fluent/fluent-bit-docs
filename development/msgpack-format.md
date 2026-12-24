@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # MessagePack format
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit always handles every Event message as a structured message using a binary serialization data format called [MessagePack](https://msgpack.org/).
 

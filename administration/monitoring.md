@@ -1,8 +1,13 @@
 ---
 description: Learn how to monitor your Fluent Bit data pipelines
+noRobotsIndex: true
 ---
 
 # Monitor data pipelines
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 <img referrerpolicy="no-referrer-when-downgrade" src="https://static.scarf.sh/a.png?x-pxid=e9ca51eb-7faf-491d-a62e-618a21c94506" />
 

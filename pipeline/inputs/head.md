@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Head
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Head_ input plugin reads events from the head of a file. Its behavior is similar to the `head` command.
 

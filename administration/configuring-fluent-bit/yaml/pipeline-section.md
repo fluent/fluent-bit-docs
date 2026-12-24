@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Pipeline
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The `pipeline` section defines the flow of how data is collected, processed, and sent to its final destination. This section contains the following subsections:
 

@@ -1,8 +1,13 @@
 ---
 description: Concatenate multiline or stack trace log messages.
+noRobotsIndex: true
 ---
 
 # Multiline
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The Multiline filter helps concatenate messages that originally belonged to one context but were split across multiple records or log lines. Common examples are stack traces or applications that print logs in multiple lines.
 

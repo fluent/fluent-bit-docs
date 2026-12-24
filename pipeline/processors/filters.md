@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Filters as processors
+
+{% hint style="warning" %}
+Fluent Bit 4.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 You can use any [filter](../filters.md) as a processor in Fluent Bit.
 
