@@ -7,9 +7,9 @@ This guide shows you how to run your first Fluent Bit pipeline. The pipeline gen
 You need one of the following:
 
 - [Docker](https://docs.docker.com/get-started/get-docker/), to run the Fluent Bit container image.
-- A [supported Linux distribution](../installation/downloads/linux.md) and a user account with `sudo` access, to install the Fluent Bit package.
+- A Linux system that runs AlmaLinux, Amazon Linux, CentOS Stream, Debian, Rocky Linux, or Ubuntu, to install the Fluent Bit package. You also need a user account with `sudo` access, and the `ca-certificates`, `curl`, and `gpg` packages. Minimal Debian and Ubuntu installations might not include them. To install them, run `sudo apt-get update && sudo apt-get install ca-certificates curl gpg`.
 
-For other platforms, such as macOS, Windows, and Kubernetes, see [Download and install Fluent Bit](../installation/downloads.md).
+For other platforms, such as Raspberry Pi, macOS, Windows, and Kubernetes, see [Download and install Fluent Bit](../installation/downloads.md).
 
 ## Create a configuration file
 
