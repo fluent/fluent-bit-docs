@@ -1,0 +1,32 @@
+name: Check the command line reference
+
+on:
+  pull_request:
+    paths:
+      - administration/configuring-fluent-bit/command-line.md
+      # The release process updates the latest stable version in this file.
+      - installation/downloads/windows.md
+      - scripts/check-cli-reference.sh
+      - .github/workflows/cli-reference.yaml
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check-cli-reference:
+    name: Compare the command line reference with the latest release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the flags on the page
+        run: ./scripts/check-cli-reference.sh
+        shell: bash
