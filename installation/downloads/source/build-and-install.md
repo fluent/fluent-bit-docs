@@ -7,7 +7,7 @@
 To build and install Fluent Bit from source, you must also install the following packages:
 
 - `bison`
-- `build-essentials`
+- `build-essential`
 - `cmake` (version 3.31.6 or later)
 - `flex`
 - `libssl-dev`
@@ -15,6 +15,8 @@ To build and install Fluent Bit from source, you must also install the following
 - `pkg-config`
 
 Additionally, certain [input](../../../pipeline/inputs.md) or [output](../../../pipeline/outputs.md) plugins might depend on additional components. For example, some plugins require Kafka.
+
+You also need a copy of the [Fluent Bit source code](../source.md).
 
 ## Prepare environment
 
@@ -333,3 +335,9 @@ The following table describes the output plugins available. `FLB_OUT_ARVANCLOUD_
 | [`FLB_OUT_UDP`](../../../pipeline/outputs/udp.md)                                        | Enable UDP output plugin                                 | `On`    |
 | [`FLB_OUT_VIVO_EXPORTER`](../../../pipeline/outputs/vivo-exporter.md)                    | Enable Vivo exporter output plugin                       | `On`    |
 | [`FLB_OUT_WEBSOCKET`](../../../pipeline/outputs/websocket.md)                            | Enable WebSocket output plugin                           | `On`    |
+
+## Next steps
+
+- [Build with static configuration](build-with-static-configuration.md) to include a configuration in the binary.
+- [Configure Fluent Bit](../../../administration/configuring-fluent-bit.md) to collect, process, and send your data.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.

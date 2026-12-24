@@ -8,6 +8,14 @@ Fluent Bit supports the following architectures:
 - `aarch64`
 - `arm64v8`
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- A Rocky Linux or AlmaLinux system on one of the listed architectures.
+- A user account with `sudo` access.
+- Network access to `packages.fluentbit.io`.
+
 ## RHEL 9
 
 From CentOS 9 Stream and later, the CentOS dependencies will update more often than
@@ -44,26 +52,42 @@ The `fluent-bit` package is provided through a Yum repository. To add the reposi
    sudo yum install fluent-bit
    ```
 
-1. Instruct `Systemd` to enable the service:
+1. Start the service, and enable it to start at boot:
 
    ```shell
-   sudo systemctl start fluent-bit
+   sudo systemctl enable --now fluent-bit
    ```
 
-If you do a status check, you should see a similar output like this:
+To check the status of the service, run the following command:
 
 ```shell
-$ systemctl status fluent-bit
+systemctl status fluent-bit
+```
 
+The output is similar to the following:
+
+```text
 ● fluent-bit.service - Fluent Bit
-   Loaded: loaded (/usr/lib/systemd/system/fluent-bit.service; disabled; vendor preset: disabled)
-   Active: active (running) since Thu 2016-07-07 02:08:01 BST; 9s ago
- Main PID: 3820 (fluent-bit)
-   CGroup: /system.slice/fluent-bit.service
-           └─3820 /opt/fluent-bit/bin/fluent-bit -c etc/fluent-bit/fluent-bit.conf
+     Loaded: loaded (/usr/lib/systemd/system/fluent-bit.service; enabled; preset: disabled)
+     Active: active (running) since Thu 2026-12-24 11:09:00 UTC; 4s ago
+       Docs: https://docs.fluentbit.io/manual/
+   Main PID: 130 (fluent-bit)
+      Tasks: 4 (limit: 37707)
+     Memory: 3.6M (peak: 3.6M)
+        CPU: 9ms
+     CGroup: /system.slice/fluent-bit.service
+             └─130 /opt/fluent-bit/bin/fluent-bit -c //etc/fluent-bit/fluent-bit.conf
 ...
 ```
 
-The default Fluent Bit configuration collect metrics of CPU usage and sends the
-records to the standard output. You can see the outgoing data in your
-`/var/log/messages` file.
+The default Fluent Bit configuration collects CPU usage metrics and sends the records to the standard output, which `systemd` writes to the journal. To see the outgoing data, run the following command:
+
+```shell
+sudo journalctl -u fluent-bit -f
+```
+
+## Next steps
+
+- [Configure Fluent Bit](../../../administration/configuring-fluent-bit.md) to collect, process, and send your data. The service reads its configuration from `/etc/fluent-bit/fluent-bit.conf`.
+- [Validate your data and structure](../../../local-testing/validating-your-data-and-structure.md) before you deploy your configuration.
+- [Monitor Fluent Bit](../../../administration/monitoring.md) with its built-in HTTP server.

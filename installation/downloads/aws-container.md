@@ -2,6 +2,14 @@
 
 AWS maintains a distribution of Fluent Bit that combines the latest official release with a set of Go Plugins for sending logs to AWS services. AWS and Fluent Bit are working together to rewrite their plugins for inclusion in the official Fluent Bit distribution.
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- An AWS account.
+- A container environment that can pull the image, such as Amazon ECS, Amazon EKS, or Docker.
+- To query the SSM public parameters, the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and the `ssm:GetParameter` and `ssm:GetParametersByPath` permissions.
+
 ## Plugins
 
 The [AWS for Fluent Bit](https://github.com/aws/aws-for-fluent-bit) image contains Go Plugins for:
@@ -53,3 +61,9 @@ Parameters:
     Type: AWS::SSM::Parameter::Value<String>
     Default: /aws/service/aws-for-fluent-bit/latest
 ```
+
+## Next steps
+
+- [Set up AWS credentials](../../administration/aws-credentials.md) so that Fluent Bit can send data to AWS services.
+- [Configure Fluent Bit](../../administration/configuring-fluent-bit.md) to collect, process, and send your data.
+- [Monitor Fluent Bit](../../administration/monitoring.md) with its built-in HTTP server.

@@ -2,6 +2,14 @@
 
 Fluent Bit container images are available on Docker Hub ready for production usage. Current available images can be deployed in multiple architectures.
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- [Docker](https://docs.docker.com/get-started/get-docker/) installed and running.
+- Permission to run `docker` commands.
+- To verify image signatures, [Cosign](https://docs.sigstore.dev/cosign/system_config/installation/).
+
 ## Start Docker
 
 Use the following command to start Docker with Fluent Bit:
@@ -386,3 +394,9 @@ For debugging, debug containers are available now in K8S:
 - Runs in pod namespaces. It's another container that can access everything the others can.
 - Might need architecture of the pod to share volumes or other information.
 - Requires more recent versions of K8S and the container runtime plus RBAC allowing it.
+
+## Next steps
+
+- [Configure Fluent Bit](../../administration/configuring-fluent-bit.md) to collect, process, and send your data.
+- [Run a logging pipeline locally](../../local-testing/logging-pipeline.md) with Docker Compose.
+- [Monitor Fluent Bit](../../administration/monitoring.md) with its built-in HTTP server.

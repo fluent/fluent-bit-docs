@@ -4,6 +4,15 @@ Fluent Bit is distributed as the `fluent-bit` package for Windows and as a [Wind
 
 Not all plugins are supported on Windows. The [CMake configuration](https://github.com/fluent/fluent-bit/blob/master/cmake/windows-setup.cmake) shows the default set of supported plugins.
 
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- A 32-bit, 64-bit, or ARM64 Windows system.
+- Administrator access, to run an installer or to set up the Windows service.
+
+To compile Fluent Bit yourself, you also need the tools listed in [Compile from source](#compile-from-source).
+
 ## Configuration
 
 Provide a valid Windows configuration with the installation.
@@ -403,3 +412,9 @@ To create a ZIP package, call `cpack` as follows:
 ```shell
 cpack -G ZIP
 ```
+
+## Next steps
+
+- [Configure Fluent Bit](../../administration/configuring-fluent-bit.md) to collect, process, and send your data.
+- [Collect Windows Event Logs](../../pipeline/inputs/windows-event-log-winevtlog.md).
+- [Monitor Fluent Bit](../../administration/monitoring.md) with its built-in HTTP server.

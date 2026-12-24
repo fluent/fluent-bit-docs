@@ -54,7 +54,9 @@ This input always runs in its own [thread](../../administration/multithreading.m
 
 ### Kubernetes service account
 
-The Kubernetes service account used by Fluent Bit must have `get`, `list`, and `watch` permissions to `namespaces` and `pods` for the namespaces watched in the `kube_namespace` configuration parameter. If you're using the Helm chart to configure Fluent Bit, this role is included.
+The Kubernetes service account used by Fluent Bit must have `get`, `list`, and `watch` permissions to `events`. If you set the `kube_namespace` configuration parameter, the service account needs these permissions only in that namespace. Otherwise, it needs them for the whole cluster.
+
+If you're using the Helm chart to configure Fluent Bit, set `rbac.eventsAccess` to `true` in the chart values. The chart doesn't include these permissions by default.
 
 ### Basic configuration file
 
