@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Linux packages
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The most secure option is to create the repositories according to the instructions
 for your specific OS.

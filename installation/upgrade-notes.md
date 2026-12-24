@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Upgrade Notes
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The following article covers the relevant compatibility changes for users upgrading
 from previous Fluent Bit versions.

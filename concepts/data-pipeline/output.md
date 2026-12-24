@@ -1,8 +1,13 @@
 ---
 description: Learn about destinations for your data, such as databases and cloud services.
+noRobotsIndex: true
 ---
 
 # Output
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The output interface lets you define destinations for your data. Common destinations
 are remote services, local file systems, or other standard interfaces. Outputs are

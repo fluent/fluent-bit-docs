@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # AWS Credentials
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Plugins that interact with AWS services fetch credentials from the following providers
 in order. Only the first provider that provides credentials is used.

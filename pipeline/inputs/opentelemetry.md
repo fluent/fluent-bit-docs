@@ -1,8 +1,13 @@
 ---
 description: An input plugin to ingest OTLP Logs, Metrics, and Traces
+noRobotsIndex: true
 ---
 
 # OpenTelemetry
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The OpenTelemetry input plugin allows you to receive data as per the OTLP specification, from various OpenTelemetry exporters, the OpenTelemetry Collector, or Fluent Bit's OpenTelemetry output plugin.
 

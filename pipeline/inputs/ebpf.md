@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # `in_ebpf` Input Plugin for Fluent Bit (Experimental)
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 > **Note:** This plugin is experimental and may be unstable. Use it in development or testing environments only, as its features and behavior are subject to change.
 

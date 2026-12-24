@@ -1,8 +1,13 @@
 ---
 description: Enable hot reload through SIGHUP signal or an HTTP endpoint
+noRobotsIndex: true
 ---
 
 # Hot reload
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit supports the reloading feature when enabled in the configuration file
 or on the command line with `-Y` or `--enable-hot-reload` option.

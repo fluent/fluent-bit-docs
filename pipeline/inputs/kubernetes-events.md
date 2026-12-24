@@ -1,9 +1,14 @@
 ---
 description: >-
   Collects Kubernetes Events
+noRobotsIndex: true
 ---
 
 # Kubernetes Events
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Kubernetes exports it events through the API server. This input plugin allows to retrieve those events as logs and get them processed through the pipeline.
 

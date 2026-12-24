@@ -3,9 +3,14 @@ description: >-
   The following plugin looks up if a value in a specified list exists and then
   allows the addition of a record to indicate if found. Introduced in version
   1.8.4
+noRobotsIndex: true
 ---
 
 # CheckList
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ## Configuration Parameters
 

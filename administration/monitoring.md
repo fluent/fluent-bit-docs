@@ -1,11 +1,16 @@
 ---
 title: Monitor data pipelines
 description: Learn how to monitor your Fluent Bit data pipelines
+noRobotsIndex: true
 ---
 
 <img referrerpolicy="no-referrer-when-downgrade" src="https://static.scarf.sh/a.png?x-pxid=e9ca51eb-7faf-491d-a62e-618a21c94506" />
 
 # Monitor data pipelines
+
+{% hint style="warning" %}
+Fluent Bit 3.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit includes features for monitoring the internals of your pipeline, in
 addition to connecting to Prometheus and Grafana, Health checks, and connectors to
