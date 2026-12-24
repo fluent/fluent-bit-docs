@@ -1,1 +1,0 @@
-# Files schema and structure
