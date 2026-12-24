@@ -10,6 +10,8 @@ This manual covers Fluent Bit `5.2`. For release highlights and migration guidan
 
 [Fluent Bit](https://fluentbit.io) is a fast and lightweight telemetry agent for logs, metrics, and traces for Linux, macOS, Windows, and BSD family operating systems. Fluent Bit has been made with a strong focus on performance to allow the collection and processing of telemetry data from different sources without complexity.![](https://static.scarf.sh/a.png?x-pxid=71f0e011-761f-4c6f-9a89-38817887faae)
 
+New to Fluent Bit? [Get started](getting-started/quickstart.md) by running your first pipeline.
+
 ## Features
 
 - High performance: High throughput with low resources consumption
