@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # PostgreSQL
+
+{% hint style="warning" %}
+Fluent Bit 1.4 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The `pgsql` output plugin allows to send data from Fluent Bit to a PostgreSQL Database Server 9.4 or above. To store the data we use the JSON type so make sure that your PostgreSQL instance supports this type.
 

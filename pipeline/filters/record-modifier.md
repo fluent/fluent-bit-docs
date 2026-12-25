@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Record Modifier
+
+{% hint style="warning" %}
+Fluent Bit 1.4 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Record Modifier Filter_ plugin allows to append fields or to exclude specific fields.
 
