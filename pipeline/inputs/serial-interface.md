@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Serial Interface
+
+{% hint style="warning" %}
+Fluent Bit 1.7 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **serial** input plugin, allows to retrieve messages/data from a _Serial_ interface.
 

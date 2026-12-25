@@ -1,8 +1,13 @@
 ---
 description: Fluent Bit is a CNCF sub-project under the umbrella of Fluentd
+noRobotsIndex: true
 ---
 
 # What is Fluent Bit ?
+
+{% hint style="warning" %}
+Fluent Bit 1.7 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ​[Fluent Bit](http://fluentbit.io/) is an open source and multi-platform log processor tool which aims to be a generic Swiss knife for logs processing and distribution.
 

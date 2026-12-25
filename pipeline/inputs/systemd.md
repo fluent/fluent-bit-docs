@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Systemd
+
+{% hint style="warning" %}
+Fluent Bit 1.7 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Systemd_ input plugin allows to collect log messages from the Journald daemon on Linux environments.
 
