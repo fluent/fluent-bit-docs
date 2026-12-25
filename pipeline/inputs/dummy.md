@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Dummy
+
+{% hint style="warning" %}
+Fluent Bit 1.5 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **dummy** input plugin, generates dummy events. It is useful for testing, debugging, benchmarking and getting started with Fluent Bit.
 

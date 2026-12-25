@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Health
+
+{% hint style="warning" %}
+Fluent Bit 1.5 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 _Health_ input plugin allows you to check how _healthy_ a TCP server is. It does the check by issuing a TCP connection every a certain interval of time.
 
