@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # License
+
+{% hint style="warning" %}
+Fluent Bit 1.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](http://fluentbit.io), including it core, plugins and tools are distributed under the terms of the [Apache License v2.0](http://www.apache.org/licenses/LICENSE-2.0):
 

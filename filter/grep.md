@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Grep
+
+{% hint style="warning" %}
+Fluent Bit 1.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Grep Filter_ plugin allows to match or exclude specific records based in regular expression patterns.
 

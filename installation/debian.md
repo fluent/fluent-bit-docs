@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Debian Packages
+
+{% hint style="warning" %}
+Fluent Bit 1.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit is distributed as **td-agent-bit** package and is available for the latest stable Debian system: Jessie. This stable Fluent Bit distribution package is maintained by [Treasure Data, Inc](https://www.treasuredata.com).
 
