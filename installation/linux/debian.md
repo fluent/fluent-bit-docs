@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Debian
+
+{% hint style="warning" %}
+Fluent Bit 3.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit is distributed as **fluent-bit** package and is available for the latest (and legacy) stable Debian systems: Bookworm and Bullseye.
 The following architectures are supported

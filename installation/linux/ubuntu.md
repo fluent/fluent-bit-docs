@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Ubuntu
+
+{% hint style="warning" %}
+Fluent Bit 3.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit is distributed as **fluent-bit** package and is available for long-term support releases of Ubuntu. 
 The latest officially supported version is Noble Numbat (24.04).
