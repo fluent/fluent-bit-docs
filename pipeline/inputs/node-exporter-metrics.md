@@ -2,9 +2,14 @@
 description: >-
   A plugin based on Prometheus Node Exporter to collect system / host level
   metrics
+noRobotsIndex: true
 ---
 
 # Node Exporter Metrics
+
+{% hint style="warning" %}
+Fluent Bit 2.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Prometheus Node Exporter](https://github.com/prometheus/node_exporter) is a popular way to collect system level metrics from operating systems, such as CPU / Disk / Network / Process statistics. Fluent Bit 1.8.0 includes node exporter metrics plugin that builds off the Prometheus design to collect system level metrics without having to manage two separate processes or agents.
 

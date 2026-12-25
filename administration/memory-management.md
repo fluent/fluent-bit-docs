@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Memory Management
+
+{% hint style="warning" %}
+Fluent Bit 2.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 In certain scenarios it would be ideal to estimate how much memory Fluent Bit could be using, this is very useful for containerized environments where memory limits are a must.
 

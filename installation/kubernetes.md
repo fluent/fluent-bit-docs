@@ -1,8 +1,13 @@
 ---
 description: Kubernetes Production Grade Log Processor
+noRobotsIndex: true
 ---
 
 # Kubernetes
+
+{% hint style="warning" %}
+Fluent Bit 2.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ![](<../.gitbook/assets/fluentbit\_kube\_logging (1).png>)
 
