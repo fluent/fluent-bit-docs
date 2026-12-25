@@ -19,7 +19,30 @@ Before you contribute to the Fluent Bit docs, review these critical tips:
 
 ## Review process
 
-After you open a pull request in this repository, a Fluent Bit maintainer will review it, add comments or suggestions as needed, and then merge it. After your changes are successfully merged into `master`, the docs site will update within a few minutes.
+After you open a pull request in this repository, a Fluent Bit maintainer will review it, add comments or suggestions as needed, and then merge it. Open your pull request against `master`, unless you're making a [backport](#backports).
+
+Merging into `master` doesn't update the docs site. Your changes appear there after they reach a [release branch](#branches-and-published-versions).
+
+### Branches and published versions
+
+GitBook builds each version of the docs site from a branch in this repository:
+
+| Branch | Where it's published |
+| --- | --- |
+| `master` | Not published. Contains the docs for the next release. |
+| The current release branch, such as `5.2` | The default version, at `https://docs.fluentbit.io/manual`. |
+| Older release branches, such as `5.1` | That version's own path, such as `https://docs.fluentbit.io/manual/5.1`. |
+
+After a change is merged into a release branch, the docs site usually updates within a few minutes.
+
+### Backports
+
+A backport is a second pull request that applies a merged `master` change to a release branch. A change needs a backport if it also applies to the current release, such as a correction or missing information about an existing feature. Changes that apply only to unreleased features don't need one.
+
+Maintainers open the backport pull requests:
+
+- If you're a maintainer, backport your own changes after they merge into `master`.
+- If you're not a maintainer, add a comment to your pull request that says it needs a backport and to which version. We also recommend that you [open an issue](https://github.com/fluent/fluent-bit-docs/issues/new) that links to your pull request, so that the backport doesn't get missed.
 
 ### Request review without merging
 
@@ -70,7 +93,13 @@ The active [linters](#linters) in this repository flag certain style errors and,
 
 ## Formatting guidelines
 
-The Fluent Bit docs library is built and hosted through [GitBook](https://gitbook.com/docs/). Unfortunately, GitBook doesn't support local previews for contributors, but a Fluent Bit maintainer with a dedicated GitBook account can verify that things are formatted correctly after you open a new pull request.
+The Fluent Bit docs library is built and hosted through [GitBook](https://gitbook.com/docs/). Unfortunately, GitBook doesn't support local previews for contributors, but a Fluent Bit maintainer with a dedicated GitBook account can verify that things are formatted correctly.
+
+### GitBook previews
+
+GitBook can add a preview to your pull request that shows the docs with your changes. To find it, expand the list of checks near the bottom of your pull request and look for a check whose name starts with `GitBook`, then open that check's link. You might need a GitBook account to view it.
+
+Pull requests against `master` usually get a preview. Those against release branches don't always get one. If there's no `GitBook` check, ask a maintainer to verify the formatting.
 
 ### Line wraps
 
