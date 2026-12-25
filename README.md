@@ -1,8 +1,13 @@
 ---
 description: High Performance Logs Processor
+noRobotsIndex: true
 ---
 
 # Fluent Bit v1.6 Documentation
+
+{% hint style="warning" %}
+Fluent Bit 1.6 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ![](.gitbook/assets/logo_documentation_1.6.png)
 

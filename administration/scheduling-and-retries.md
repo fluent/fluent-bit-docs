@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Scheduling and Retries
+
+{% hint style="warning" %}
+Fluent Bit 1.6 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](https://fluentbit.io) has an Engine that helps to coordinate the data ingestion from input plugins and call the _Scheduler_ to decide when is time to flush the data through one or multiple output plugins. The Scheduler flush new data every a fixed time of seconds and Schedule retries when asked.
 

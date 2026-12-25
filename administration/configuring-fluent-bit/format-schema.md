@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Format and Schema
+
+{% hint style="warning" %}
+Fluent Bit 1.6 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit might optionally use a configuration file to define how the service will behave, and before proceeding we need to understand how the configuration schema works.
 

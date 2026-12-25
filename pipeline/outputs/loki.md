@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Loki
+
+{% hint style="warning" %}
+Fluent Bit 1.6 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Loki](https://grafana.com/oss/loki/) is multi-tenant log aggregation system inspired by Prometheus. It is designed to be very cost effective and easy to operate.
 

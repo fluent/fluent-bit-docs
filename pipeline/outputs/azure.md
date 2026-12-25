@@ -1,8 +1,13 @@
 ---
 description: 'Send logs, metrics to Azure Log Analytics'
+noRobotsIndex: true
 ---
 
 # Azure Log Analytics
+
+{% hint style="warning" %}
+Fluent Bit 1.6 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
  
 
