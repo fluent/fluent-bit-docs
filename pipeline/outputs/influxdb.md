@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # InfluxDB
+
+{% hint style="warning" %}
+Fluent Bit 1.8 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **influxdb** output plugin, allows to flush your records into a [InfluxDB](https://www.influxdata.com/time-series-platform/influxdb/) time series database. The following instructions assumes that you have a fully operational InfluxDB service running in your system.
 

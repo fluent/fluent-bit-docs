@@ -1,8 +1,13 @@
 ---
 description: Enable traffic through a proxy server via HTTP_PROXY environment variable
+noRobotsIndex: true
 ---
 
 # HTTP Proxy
+
+{% hint style="warning" %}
+Fluent Bit 1.8 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit supports setting up a HTTP proxy for all egress HTTP/HTTPS traffic by setting `HTTP_PROXY` environment variable:
 

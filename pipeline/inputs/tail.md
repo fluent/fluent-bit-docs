@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Tail
+
+{% hint style="warning" %}
+Fluent Bit 1.8 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **tail** input plugin allows to monitor one or several text files. It has a similar behavior like `tail -f` shell command.
 

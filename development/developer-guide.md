@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Developer guide for beginners on contributing to Fluent Bit
+
+{% hint style="warning" %}
+Fluent Bit 1.8 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Assuming you have some basic knowledge of C, this guide should help you understand how to make code changes to Fluent Bit.
 
