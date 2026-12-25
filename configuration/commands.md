@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Configuration Commands
+
+{% hint style="warning" %}
+Fluent Bit 1.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Configuration files must be flexible enough for any deployment need, but they must keep a clean and readable format.
 

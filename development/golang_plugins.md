@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Fluent Bit and Golang Plugins
+
+{% hint style="warning" %}
+Fluent Bit 1.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit currently supports integration of Golang plugins built as shared objects for output plugins only. The interface for the Golang plugins is currently under development but is functional.
 

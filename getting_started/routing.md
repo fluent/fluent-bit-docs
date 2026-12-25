@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Routing
+
+{% hint style="warning" %}
+Fluent Bit 1.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Routing is a core feature that allows to **route** your data through Filters and finally to one or multiple destinations.
 

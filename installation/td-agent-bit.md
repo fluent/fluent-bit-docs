@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # TD Agent Bit
+
+{% hint style="warning" %}
+Fluent Bit 1.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 We distribute _Fluent Bit_ as packages for specific Enterprise Linux distributions under the name of **td-agent-bit**. These packages are maintained by [Treasure Data, Inc.](https://www.treasuredata.com).
 
