@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Stream Processor
+
+{% hint style="warning" %}
+Fluent Bit 1.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit v1.1 comes with a new and optional Stream Processor Engine that allows to do data processing through SQL queries. This article covers the format of the expected configuration file.
 

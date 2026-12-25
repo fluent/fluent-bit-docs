@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Syslog
+
+{% hint style="warning" %}
+Fluent Bit 1.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 _Syslog_ input plugins allows to collect Syslog messages through a Unix socket server \(UDP or TCP\) or over the network using TCP or UDP.
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Buffer
+
+{% hint style="warning" %}
+Fluent Bit 1.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 When the data or logs are ready to be routed to some destination, by default they are buffered in memory.
 
