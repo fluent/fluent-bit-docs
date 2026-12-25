@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # MQTT
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **MQTT** input plugin, allows to retrieve messages/data from MQTT control packets over a TCP connection. The incoming data to receive _must_ be a JSON map.
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # TCP & TLS
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **tcp** output plugin allows to send records to a remote TCP server. The payload can be formatted in different ways as required.
 

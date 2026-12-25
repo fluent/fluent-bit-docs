@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Amazon Linux
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ## Install on Amazon Linux
 

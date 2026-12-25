@@ -1,8 +1,13 @@
 ---
 description: The following serves as a guide on how to install/deploy/upgrade Fluent Bit
+noRobotsIndex: true
 ---
 
 # Getting Started with Fluent Bit
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ## Container Deployment
 

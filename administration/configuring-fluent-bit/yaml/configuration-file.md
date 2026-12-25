@@ -1,8 +1,13 @@
 ---
 description: This page describes the yaml configuration file used by Fluent Bit
+noRobotsIndex: true
 ---
 
 # YAML Configuration File
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 One of the ways to configure Fluent Bit is using a YAML configuration file that works at a global scope.
 

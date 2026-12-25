@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # FlowCounter
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 _FlowCounter_ is the protocol to count records. The **flowcounter** output plugin allows to count up records and its size.
 
