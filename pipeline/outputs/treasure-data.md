@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Treasure Data
+
+{% hint style="warning" %}
+Fluent Bit 1.6 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **td** output plugin, allows to flush your records into the [Treasure Data](http://treasuredata.com) cloud service.
 

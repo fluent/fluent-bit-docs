@@ -1,8 +1,13 @@
 ---
 description: Powerful and flexible routing
+noRobotsIndex: true
 ---
 
 # Rewrite Tag
+
+{% hint style="warning" %}
+Fluent Bit 1.6 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Tags are what makes [routing](../../concepts/data-pipeline/router.md) possible. Tags are set in the configuration of the Input definitions where the records are generated, but there are certain scenarios where might be useful to modify the Tag in the pipeline so we can perform more advanced and flexible routing.
 

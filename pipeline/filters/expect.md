@@ -2,9 +2,14 @@
 description: >-
   Made for testing: make sure that your records contain the expected key and
   values
+noRobotsIndex: true
 ---
 
 # Expect
+
+{% hint style="warning" %}
+Fluent Bit 1.6 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _expect_ filter plugin allows you to validate that records match certain criteria in their structure, like validating that a key exists or it has a specific value.
 
