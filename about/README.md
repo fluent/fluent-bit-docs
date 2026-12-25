@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # About
+
+{% hint style="warning" %}
+Fluent Bit 1.3 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](http://fluentbit.io) is an open source and multi-platform log forwarder tool which aims to be a generic Swiss knife for log collection and distribution.
 
