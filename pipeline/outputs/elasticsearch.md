@@ -1,8 +1,13 @@
 ---
 description: Send logs to Elasticsearch (including Amazon OpenSearch Service)
+noRobotsIndex: true
 ---
 
 # Elasticsearch
+
+{% hint style="warning" %}
+Fluent Bit 1.9 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **es** output plugin, allows to ingest your records into an [Elasticsearch](http://www.elastic.co) database. The following instructions assumes that you have a fully operational Elasticsearch service running in your environment.
 

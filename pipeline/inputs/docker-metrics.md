@@ -2,9 +2,14 @@
 description: >-
   The docker input plugin allows you to collect Docker container metrics such as
   memory usage and CPU consumption.
+noRobotsIndex: true
 ---
 
 # Docker Metrics
+
+{% hint style="warning" %}
+Fluent Bit 1.9 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Content:
 

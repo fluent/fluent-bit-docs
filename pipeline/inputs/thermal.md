@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Thermal
+
+{% hint style="warning" %}
+Fluent Bit 1.9 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **thermal** input plugin reports system temperatures periodically -- each second by default. Currently this plugin is only available for Linux.
 
