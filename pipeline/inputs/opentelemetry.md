@@ -22,75 +22,77 @@ The following table includes both:
 For a cross-plugin explanation of the shared listener settings, see
 [Shared HTTP listener settings for inputs](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#shared-http-listener-settings-for-inputs).
 
-| Key                                 | Description                                                                                                                                                                                   | Default     |
-|-------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|
-| `alias`                             | Sets an alias for multiple instances of the same input plugin. If no alias is specified, a default name will be assigned using the plugin name followed by a dot and a sequence number.       | _none_      |
-| `buffer_chunk_size`                 | Size of each buffer chunk allocated for HTTP requests (advanced users only).                                                                                                                  | `512K`      |
-| `buffer_max_size`                   | Maximum size of an OTLP request payload, as received and after decompression. Compatibility alias for `http_server.buffer_max_size`. See [Request size limits](#request-size-limits).         | 64 MiB      |
-| `encode_profiles_as_log`            | Encode profiles received as text and ingest them in the logging pipeline.                                                                                                                     | `true`      |
-| `grpc_max_frames`                   | Maximum number of gRPC messages in one `OTLP/GRPC` request. Must be a positive integer. See [gRPC message count limit](#grpc-message-count-limit).                                            | `1024`      |
-| `host`                              | The hostname.                                                                                                                                                                                 | `localhost` |
-| `http2`                             | Enable HTTP/2 protocol support for the OpenTelemetry receiver.                                                                                                                                | `true`      |
-| `http_server.max_connections`       | Maximum number of concurrent active HTTP connections. `0` means unlimited.                                                                                                                    | `0`         |
-| `http_server.workers`               | Number of HTTP listener worker threads.                                                                                                                                                       | `1`         |
-| `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1`.                                                                             | `8192`      |
-| `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1`.                                                                                   | `256M`      |
-| `http_server.max_decoded_body_size` | Maximum size of an `OTLP/HTTP` body after decompression. Defaults to `buffer_max_size`. Supported in v5.2 or later. See [Request size limits](#request-size-limits).                          | 64 MiB      |
-| `listen`                            | The network address to listen on.                                                                                                                                                             | `0.0.0.0`   |
-| `log_level`                         | Specifies the log level for this plugin. If not set here, the plugin uses the global log level specified in the `service` section of your configuration file.                                 | `info`      |
-| `log_suppress_interval`             | Suppresses log messages from this plugin that appear similar within a specified time interval. `0` no suppression.                                                                            | `0`         |
-| `logs_body_key`                     | Specify a body key.                                                                                                                                                                           | _none_      |
-| `logs_max_size`                     | Maximum size of the MessagePack data generated for the logs in a single request, including group metadata. Requests that exceed this limit are rejected. Supported in v5.1.5 or later.        | `100M`      |
-| `logs_metadata_key`                 | Key name to store OpenTelemetry logs metadata in the record.                                                                                                                                  | `otlp`      |
-| `mem_buf_limit`                     | Set a memory buffer limit for the input plugin. If the limit is reached, the plugin will pause until the buffer is drained. The value is in bytes. If set to 0, the buffer limit is disabled. | `0`         |
-| `net.accept_timeout`                | Set maximum time allowed to establish an incoming connection. This time includes the TLS handshake.                                                                                           | `10s`       |
-| `net.accept_timeout_log_error`      | On client accept timeout, specify if it should log an error. When disabled, the timeout is logged as a debug message.                                                                         | `true`      |
-| `net.backlog`                       | Set the backlog size for listening sockets.                                                                                                                                                   | `128`       |
-| `net.io_timeout`                    | Set maximum time a connection can stay idle. If not set, or set to `0s`, `http_server.idle_timeout` applies.                                                                                  | `0s`        |
-| `net.keepalive`                     | Enable or disable keepalive support.                                                                                                                                                          | `true`      |
-| `net.max_connections`               | Set maximum number of connections for each listener worker. `0` turns off the limit. See [Networking](../../administration/networking.md#incoming-connection-limits).                         | `64`        |
-| `net.share_port`                    | Allow multiple plugins to bind to the same port.                                                                                                                                              | `false`     |
-| `oauth2.allow_any_audience`         | Accept tokens for any audience. Can't be combined with `oauth2.allowed_audience`. Logs a startup warning.                                                                                     | `false`     |
-| `oauth2.allowed_audience`           | Expected audience (`aud`) claim. Required when `oauth2.validate` is `true`, unless `oauth2.allow_any_audience` is `true`.                                                                     | _none_      |
-| `oauth2.allowed_clients`            | Authorized `client_id` or `azp` claim values. Can be specified multiple times.                                                                                                                | _none_      |
-| `oauth2.issuer`                     | Expected issuer (`iss`) claim for `OAuth 2.0` `JWT` validation.                                                                                                                               | _none_      |
-| `oauth2.jwks_buffer_max_size`       | Maximum `JWKS` response size, headers and body included, `4096` bytes to `16M`. Supported in v5.2 or later.                                                                                   | `1M`        |
-| `oauth2.jwks_refresh_interval`      | Seconds before the next validating request refetches `JWKS` keys. No background fetch. See [limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-fetch-limits).  | `300`       |
-| `oauth2.jwks_response_timeout`      | `JWKS` response time limit after the request is sent, `1s` to `300s`. v5.2 or later. See [limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-fetch-limits).    | `30s`       |
-| `oauth2.jwks_url`                   | `JWKS` endpoint URL used to fetch public keys for `OAuth 2.0` `JWT` validation.                                                                                                               | _none_      |
-| `oauth2.validate`                   | Enable `OAuth 2.0` `JWT` validation for incoming requests.                                                                                                                                    | `false`     |
-| `port`                              | The port for Fluent Bit to listen for incoming connections.                                                                                                                                   | `4318`      |
-| `profiles_support`                  | This is an experimental feature, feel free to test it but don't enable this in production environments.                                                                                       | `false`     |
-| `protobuf_decode_max_size`          | Maximum estimated memory to decode the Protocol Buffers payloads in one request. Must be a positive size. Supported in v5.2 or later. See [Request size limits](#request-size-limits).        | 128 MiB     |
-| `raw_traces`                        | Forward JSON traces without processing. When set to `false` (default), JSON traces are processed using the unified JSON parser with strict validation. When set to `true`, JSON trace data is forwarded as raw log messages without validation or processing. Protocol Buffers and gRPC traces are always decoded as traces.                                                                                                                              | `false`     |
-| `routable`                          | If set to `true`, the data generated by the plugin will be routable, meaning that it can be forwarded to other plugins or outputs. If set to `false`, the data will be discarded.             | `true`      |
-| `storage.pause_on_chunks_overlimit` | Enable pausing on an input when they reach their chunks limit.                                                                                                                                | _none_      |
-| `storage.type`                      | Sets the storage type for this input, one of: `filesystem`, `memory` or `memrb`.                                                                                                              | `memory`    |
-| `successful_response_code`          | Allows for setting a successful response code. Supported values: `200`, `201`, or `204`.                                                                                                      | `201`       |
-| `tag`                               | Set a tag for the events generated by this input plugin.                                                                                                                                      | _none_      |
-| `tag_from_uri`                      | If no explicit `tag` is set, the tag is created from the URI. For example, `v1_metrics` from `/v1/metrics`. When an explicit `tag` is configured, it takes precedence over the URI-derived tag regardless of this setting. | `true`      |
-| `tag_key`                           | Record accessor key to use for generating tags from incoming records.                                                                                                                         | _none_      |
-| `thread.ring_buffer.capacity`       | Number of slots in the ring buffer for data entries when running in [threaded](../../administration/multithreading.md) mode. Each slot can hold one data entry.                              | `1024`      |
-| `thread.ring_buffer.window`         | Percentage threshold (1-100) of the ring buffer capacity at which a flush is triggered when running in [threaded](../../administration/multithreading.md) mode.                              | `5`         |
-| `threaded`                          | Enable [multithreading](../../administration/multithreading.md) for this input to run in a separate dedicated thread.                                                                         | `false`     |
-| `tls`                               | Enable or disable TLS/SSL support.                                                                                                                                                            | `off`       |
-| `tls.ca_file`                       | Absolute path to CA certificate file.                                                                                                                                                         | _none_      |
-| `tls.ca_path`                       | Absolute path to scan for certificate files.                                                                                                                                                  | _none_      |
-| `tls.ciphers`                       | Specify TLS ciphers up to TLSv1.2.                                                                                                                                                            | _none_      |
-| `tls.crl_file`                      | Absolute path to a Certificate Revocation List (CRL) file in PEM format. When set, revoked certificates are rejected during TLS verification. Supported in v5.1.3 or later.                   | _none_      |
-| `tls.crt_file`                      | Absolute path to Certificate file.                                                                                                                                                            | _none_      |
-| `tls.debug`                         | Set TLS debug level. Accepts `0` (No debug), `1`(Error), `2` (State change), `3` (Informational) and `4` (Verbose).                                                                           | `1`         |
-| `tls.key_file`                      | Absolute path to private Key file.                                                                                                                                                            | _none_      |
-| `tls.key_passwd`                    | Optional password for tls.key_file file.                                                                                                                                                      | _none_      |
-| `tls.max_version`                   | Specify the maximum version of TLS.                                                                                                                                                           | _none_      |
-| `tls.min_version`                   | Specify the minimum version of TLS.                                                                                                                                                           | _none_      |
-| `tls.verify`                        | Force certificate validation.                                                                                                                                                                 | `on`        |
-| `tls.verify_hostname`               | Enable or disable to verify hostname.                                                                                                                                                         | `off`       |
-| `tls.vhost`                         | Hostname to be used for TLS SNI extension.                                                                                                                                                    | _none_      |
+| Key | Description | Default |
+| --- | --- | --- |
+| `alias` | Sets an alias for multiple instances of the same input plugin. If no alias is specified, a default name will be assigned using the plugin name followed by a dot and a sequence number. | _none_ |
+| `buffer_chunk_size` | Size of each buffer chunk allocated for HTTP requests (advanced users only). | `512K` |
+| `buffer_max_size` | Maximum size of an OTLP request payload, as received and after decompression. Compatibility alias for `http_server.buffer_max_size`. See [Request size limits](#request-size-limits). | 64 MiB |
+| `encode_profiles_as_log` | Encode profiles received as text and ingest them in the logging pipeline. | `true` |
+| `grpc_max_frames` | Maximum number of gRPC messages in one `OTLP/GRPC` request. Must be a positive integer. See [gRPC message count limit](#grpc-message-count-limit). | `1024` |
+| `host` | The hostname. | `localhost` |
+| `http2` | Enable HTTP/2 protocol support for the OpenTelemetry receiver. | `true` |
+| `http_server.max_connections` | Maximum number of concurrent active HTTP connections. `0` means unlimited. | `0` |
+| `http_server.workers` | Number of HTTP listener worker threads. | `1` |
+| `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. | `8192` |
+| `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. | `256M` |
+| `http_server.max_decoded_body_size` | Maximum size of an `OTLP/HTTP` body after decompression. Defaults to `buffer_max_size`. Supported in v5.2 or later. See [Request size limits](#request-size-limits). | 64 MiB |
+| `listen` | The network address to listen on. | `0.0.0.0` |
+| `log_level` | Specifies the log level for this plugin. If not set here, the plugin uses the global log level specified in the `service` section of your configuration file. | `info` |
+| `log_suppress_interval` | Suppresses log messages from this plugin that appear similar within a specified time interval. `0` no suppression. | `0` |
+| `logs_body_key` | Specify a body key. | _none_ |
+| `logs_max_size` | Maximum size of the MessagePack data generated for the logs in a single request, including group metadata. Requests that exceed this limit are rejected. Supported in v5.1.5 or later. | `100M` |
+| `logs_metadata_key` | Key name to store OpenTelemetry logs metadata in the record. | `otlp` |
+| `mem_buf_limit` | Set a memory buffer limit for the input plugin. If the limit is reached, the plugin will pause until the buffer is drained. The value is in bytes. If set to 0, the buffer limit is disabled. | `0` |
+| `net.accept_timeout` | Set maximum time allowed to establish an incoming connection. This time includes the TLS handshake. | `10s` |
+| `net.accept_timeout_log_error` | On client accept timeout, specify if it should log an error. When disabled, the timeout is logged as a debug message. | `true` |
+| `net.backlog` | Set the backlog size for listening sockets. | `128` |
+| `net.io_timeout` | Set maximum time a connection can stay idle. If not set, or set to `0s`, `http_server.idle_timeout` applies. | `0s` |
+| `net.keepalive` | Enable or disable keepalive support. | `true` |
+| `net.max_connections` | Set maximum number of connections for each listener worker. `0` turns off the limit. See [Networking](../../administration/networking.md#incoming-connection-limits). | `64` |
+| `net.share_port` | Allow multiple plugins to bind to the same port. | `false` |
+| `oauth2.allow_any_audience` | Accept tokens for any audience. Can't be combined with `oauth2.allowed_audience`. Logs a startup warning. | `false` |
+| `oauth2.allowed_audience` | Expected audience (`aud`) claim. Required when `oauth2.validate` is `true`, unless `oauth2.allow_any_audience` is `true`. | _none_ |
+| `oauth2.allowed_clients` | Authorized `client_id` or `azp` claim values. Can be specified multiple times. | _none_ |
+| `oauth2.issuer` | Expected issuer (`iss`) claim for `OAuth 2.0` `JWT` validation. | _none_ |
+| `oauth2.jwks_buffer_max_size` | Maximum `JWKS` response size, headers and body included, `4096` bytes to `16M`. Supported in v5.2 or later. | `1M` |
+| `oauth2.jwks_ca_file` | PEM bundle of trusted certificate authorities for an HTTPS `oauth2.jwks_url`. Can't be combined with `oauth2.jwks_ca_path`. | _none_ |
+| `oauth2.jwks_ca_path` | Existing OpenSSL hashed directory of trusted certificates for an HTTPS `oauth2.jwks_url`. Can't be combined with `oauth2.jwks_ca_file`. | _none_ |
+| `oauth2.jwks_key_thumbprint` | Restrict validation to one RSA signing key by its SHA-256 JWK thumbprint, encoded as unpadded base64url (43 characters). | _none_ |
+| `oauth2.jwks_max_stale` | How long to allow cached keys after the cache expires if a refresh is in progress or fails. Whole seconds, with an optional `s`, `m`, `h`, or `d` suffix. `0` disables stale key use. | `0` |
+| `oauth2.jwks_refresh_interval` | Seconds before the next validating request refetches `JWKS` keys. No background fetch. See [limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-fetch-limits). | `300` |
+| `oauth2.jwks_response_timeout` | `JWKS` response time limit after the request is sent, `1s` to `300s`. v5.2 or later. See [limits](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-fetch-limits). | `30s` |
+| `oauth2.jwks_url` | `JWKS` URL. Required when `oauth2.validate` is `true`. HTTP logs a warning. See [security](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#jwks-endpoint-security). | _none_ |
+| `oauth2.validate` | Enable `OAuth 2.0` `JWT` validation for incoming requests. | `false` |
+| `port` | The port for Fluent Bit to listen for incoming connections. | `4318` |
+| `profiles_support` | This is an experimental feature, feel free to test it but don't enable this in production environments. | `false` |
+| `protobuf_decode_max_size` | Maximum estimated memory to decode the Protocol Buffers payloads in one request. Must be a positive size. Supported in v5.2 or later. See [Request size limits](#request-size-limits). | 128 MiB |
+| `raw_traces` | Forward JSON traces without processing. When set to `false` (default), JSON traces are processed using the unified JSON parser with strict validation. When set to `true`, JSON trace data is forwarded as raw log messages without validation or processing. Protocol Buffers and gRPC traces are always decoded as traces. | `false` |
+| `routable` | If set to `true`, the data generated by the plugin will be routable, meaning that it can be forwarded to other plugins or outputs. If set to `false`, the data will be discarded. | `true` |
+| `storage.pause_on_chunks_overlimit` | Enable pausing on an input when they reach their chunks limit. | _none_ |
+| `storage.type` | Sets the storage type for this input, one of: `filesystem`, `memory` or `memrb`. | `memory` |
+| `successful_response_code` | Allows for setting a successful response code. Supported values: `200`, `201`, or `204`. | `201` |
+| `tag` | Set a tag for the events generated by this input plugin. | _none_ |
+| `tag_from_uri` | If no explicit `tag` is set, the tag is created from the URI. For example, `v1_metrics` from `/v1/metrics`. When an explicit `tag` is configured, it takes precedence over the URI-derived tag regardless of this setting. | `true` |
+| `tag_key` | Record accessor key to use for generating tags from incoming records. | _none_ |
+| `thread.ring_buffer.capacity` | Number of slots in the ring buffer for data entries when running in [threaded](../../administration/multithreading.md) mode. Each slot can hold one data entry. | `1024` |
+| `thread.ring_buffer.window` | Percentage threshold (1-100) of the ring buffer capacity at which a flush is triggered when running in [threaded](../../administration/multithreading.md) mode. | `5` |
+| `threaded` | Enable [multithreading](../../administration/multithreading.md) for this input to run in a separate dedicated thread. | `false` |
+| `tls` | Enable or disable TLS/SSL support. | `off` |
+| `tls.ca_file` | Absolute path to CA certificate file. | _none_ |
+| `tls.ca_path` | Absolute path to scan for certificate files. | _none_ |
+| `tls.ciphers` | Specify TLS ciphers up to TLSv1.2. | _none_ |
+| `tls.crl_file` | Absolute path to a Certificate Revocation List (CRL) file in PEM format. When set, revoked certificates are rejected during TLS verification. Supported in v5.1.3 or later. | _none_ |
+| `tls.crt_file` | Absolute path to Certificate file. | _none_ |
+| `tls.debug` | Set TLS debug level. Accepts `0` (No debug), `1`(Error), `2` (State change), `3` (Informational) and `4` (Verbose). | `1` |
+| `tls.key_file` | Absolute path to private Key file. | _none_ |
+| `tls.key_passwd` | Optional password for tls.key_file file. | _none_ |
+| `tls.max_version` | Specify the maximum version of TLS. | _none_ |
+| `tls.min_version` | Specify the minimum version of TLS. | _none_ |
+| `tls.verify` | Force certificate validation. | `on` |
+| `tls.verify_hostname` | Enable or disable to verify hostname. | `off` |
+| `tls.vhost` | Hostname to be used for TLS SNI extension. | _none_ |
 
-The `http_server.ingress_queue_event_limit` and
-`http_server.ingress_queue_byte_limit` settings matter only when
-`http_server.workers` is greater than `1`.
+The `http_server.ingress_queue_event_limit` and `http_server.ingress_queue_byte_limit` settings matter only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. With validation enabled, the input always uses an HTTP worker thread and the deferred ingress queue, even with one worker.
 
 If you configure any other `oauth2.*` setting, you must also set `oauth2.validate`, or Fluent Bit doesn't start. With an explicit `false`, the other settings aren't applied, and requests are accepted without a token. See [Incoming `OAuth 2.0` `JWT` validation settings](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#incoming-oauth-2.0-jwt-validation-settings).
 
@@ -98,7 +100,7 @@ When `raw_traces` is set to `false` (default), the traces endpoint (`/v1/traces`
 
 ### HTTP workers
 
-When `http_server.workers` is greater than `1`, each worker decodes incoming requests and places the data in a deferred ingress queue, which the input then consumes.
+When `http_server.workers` is greater than `1`, or `oauth2.validate` is `true`, each worker decodes incoming requests and places the data in a deferred ingress queue, which the input then consumes.
 
 #### Log processing in HTTP workers
 
