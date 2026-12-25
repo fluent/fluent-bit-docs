@@ -97,7 +97,7 @@ The Fluent Bit docs library is built and hosted through [GitBook](https://gitboo
 
 ### GitBook previews
 
-GitBook can add a preview to your pull request that shows the docs with your changes. To find it, expand the list of checks near the bottom of your pull request and look for a check whose name starts with `GitBook`, then open that check's link. You might need a GitBook account to view it.
+GitBook can add a preview to your pull request that shows the docs with your changes. To find it, expand the list of checks near the bottom of your pull request and look for a check whose name starts with `GitBook`, then open that check's link. Some previews open only for maintainers who have access to the Fluent Bit docs in GitBook. If you can't open yours, ask a maintainer to check it for you.
 
 Pull requests against `master` usually get a preview. Those against release branches don't always get one. If there's no `GitBook` check, ask a maintainer to verify the formatting.
 
