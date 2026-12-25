@@ -1,8 +1,13 @@
 ---
 description: The Production Grade Ecosystem
+noRobotsIndex: true
 ---
 
 # Fluentd & Fluent Bit
+
+{% hint style="warning" %}
+Fluent Bit 1.4 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Logging and data processing in general can be complex, and at scale a bit more, that's why [Fluentd](https://www.fluentd.org) was born. But now is more than a simple tool, it's a full ecosystem that contains SDKs for different languages and sub projects like [Fluent Bit](https://fluentbit.io).
 

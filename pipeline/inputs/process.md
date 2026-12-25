@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Process
+
+{% hint style="warning" %}
+Fluent Bit 1.4 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 _Process_ input plugin allows you to check how healthy a process is. It does the check by periodically issuing messages with a few metrics related to the process.
 

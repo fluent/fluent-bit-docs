@@ -1,8 +1,13 @@
 ---
 description: This page describes the main configuration file used by Fluent Bit
+noRobotsIndex: true
 ---
 
 # Configuration File
+
+{% hint style="warning" %}
+Fluent Bit 1.4 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 One of the ways to configure Fluent Bit is using a main configuration file. Fluent Bit allows to use one configuration file which works at a global scope and uses the [Format and Schema](format-schema.md) defined previously.
 
