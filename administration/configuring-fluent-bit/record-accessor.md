@@ -1,8 +1,13 @@
 ---
 description: A full feature set to access content of your records
+noRobotsIndex: true
 ---
 
 # Record Accessor
+
+{% hint style="warning" %}
+Fluent Bit 1.8 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit works internally with structured records and it can be composed of an unlimited number of keys and values. Values can be anything like a number, string, array, or a map.
 

@@ -1,8 +1,13 @@
 ---
 description: Learn how to monitor your data pipeline with external services
+noRobotsIndex: true
 ---
 
 # Pipeline Monitoring
+
+{% hint style="warning" %}
+Fluent Bit 1.8 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 A Data Pipeline represents a flow of data that goes through the inputs \(sources\), filers, and output \(sinks\). There are a couple of ways to monitor the pipeline. We recommend the following sections for a better understanding and steps to get started:
 

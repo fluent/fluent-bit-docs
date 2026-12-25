@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # NULL
+
+{% hint style="warning" %}
+Fluent Bit 1.8 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **null** output plugin just throws away events.
 
