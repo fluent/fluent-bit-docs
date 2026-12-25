@@ -1,8 +1,13 @@
 ---
 description: Select or exclude records per patterns
+noRobotsIndex: true
 ---
 
 # Grep
+
+{% hint style="warning" %}
+Fluent Bit 1.9 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Grep Filter_ plugin allows you to match or exclude specific records based on regular expression patterns for values or nested values.
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Nightfall
+
+{% hint style="warning" %}
+Fluent Bit 1.9 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The Nightfall filter scans logs for sensitive data and redacts the sensitive portions. This filter supports scanning for
 various sensitive information, ranging from API keys and personally identifiable information(PII) to custom regexes you
