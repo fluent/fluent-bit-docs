@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # NATS
+
+{% hint style="warning" %}
+Fluent Bit 2.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **nats** output plugin, allows to flush your records into a [NATS Server](https://docs.nats.io/nats-concepts/intro) end point. The following instructions assumes that you have a fully operational NATS Server in place.
 

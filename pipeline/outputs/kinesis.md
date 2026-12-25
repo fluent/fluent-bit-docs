@@ -1,8 +1,13 @@
 ---
 description: Send logs to Amazon Kinesis Streams
+noRobotsIndex: true
 ---
 
 # Amazon Kinesis Data Streams
+
+{% hint style="warning" %}
+Fluent Bit 2.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ![](../../.gitbook/assets/image%20%288%29.png)
 
