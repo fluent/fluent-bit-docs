@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Yocto / Embedded Linux
+
+{% hint style="warning" %}
+Fluent Bit 1.5 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](https://fluentbit.io) source code provides Bitbake recipes to configure, build and package the software for a Yocto based image. Note that specific steps of usage of these recipes in your Yocto environment \(Poky\) is out of the scope of this documentation.
 

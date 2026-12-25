@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # New Relic
+
+{% hint style="warning" %}
+Fluent Bit 1.5 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [New Relic](https://newrelic.com/) is a data management platform that gives you real-time insights of your data for developers, operations and management teams.
 
