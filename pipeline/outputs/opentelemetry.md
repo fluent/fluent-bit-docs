@@ -1,8 +1,13 @@
 ---
 description: An output plugin to submit Logs, Metrics, or Traces to an OpenTelemetry endpoint
+noRobotsIndex: true
 ---
 
 # OpenTelemetry
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The OpenTelemetry plugin allows you to take logs, metrics, and traces from Fluent Bit and submit them to an OpenTelemetry HTTP endpoint.
 

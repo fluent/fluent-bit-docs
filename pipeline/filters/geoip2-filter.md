@@ -1,8 +1,13 @@
 ---
 description: Look up Geo data from IP
+noRobotsIndex: true
 ---
 
 # GeoIP2 Filter
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 GeoIP2 Filter allows you to enrich the incoming data stream using location data from GeoIP2 database.
 

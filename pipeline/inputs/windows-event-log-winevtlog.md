@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Windows Event Log (winevtlog)
+
+{% hint style="warning" %}
+Fluent Bit 2.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **winevtlog** input plugin allows you to read Windows Event Log with new API from `winevt.h`.
 
