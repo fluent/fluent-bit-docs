@@ -1,8 +1,13 @@
 ---
 description: An input plugin to ingest payloads of Prometheus remote write
+noRobotsIndex: true
 ---
 
 # Prometheus Remote Write
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 This input plugin allows you to ingest a payload in the Prometheus remote-write format, i.e. a remote write sender can transmit data to Fluent Bit.
 

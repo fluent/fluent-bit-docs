@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Prometheus Scrape Metrics
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit 1.9 includes additional metrics features to allow you to collect both logs and metrics with the same collector.&#x20;
 

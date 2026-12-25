@@ -1,8 +1,13 @@
 ---
 description: Performance and Data Safety
+noRobotsIndex: true
 ---
 
 # Buffering
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 When [Fluent Bit](https://fluentbit.io) processes data, it uses the system memory \(heap\) as a primary and temporary place to store the record logs before they get delivered, in this private memory area the records are processed.
 

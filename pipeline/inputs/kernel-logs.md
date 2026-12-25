@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Kernel Logs
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **kmsg** input plugin reads the Linux Kernel log buffer since the beginning, it gets every record and parse it field as priority, sequence, seconds, useconds, and message.
 

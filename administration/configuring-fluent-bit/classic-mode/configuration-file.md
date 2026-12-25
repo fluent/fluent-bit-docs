@@ -1,8 +1,13 @@
 ---
 description: This page describes the main configuration file used by Fluent Bit
+noRobotsIndex: true
 ---
 
 # Configuration File
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 <img referrerpolicy="no-referrer-when-downgrade" src="https://static.scarf.sh/a.png?x-pxid=5e67142e-3887-4b56-b940-18494bcc23a7" />
 

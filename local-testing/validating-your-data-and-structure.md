@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Validating your data and structure
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit is a powerful log processing tool that supports mulitple sources and
 formats. In addition, it provides filters that can be used to perform custom
