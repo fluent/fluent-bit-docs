@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Input Plugins
+
+{% hint style="warning" %}
+Fluent Bit 1.3 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _input plugins_ defines the source from where [Fluent Bit](http://fluentbit.io) can collect data, it can be through a network interface, radio hardware or some built-in metric. As of this version the following input plugins are available:
 

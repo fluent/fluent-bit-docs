@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Azure
+
+{% hint style="warning" %}
+Fluent Bit 1.3 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Azure output plugin allows to ingest your records into [Azure Log Analytics](https://azure.microsoft.com/en-us/services/log-analytics/) service.
 

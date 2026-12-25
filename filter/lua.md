@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Lua
+
+{% hint style="warning" %}
+Fluent Bit 1.3 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Lua Filter allows you to modify the incoming records using custom [Lua](https://www.lua.org/) Scripts.
 

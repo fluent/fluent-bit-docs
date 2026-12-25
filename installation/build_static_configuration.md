@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Build with Static Configuration
+
+{% hint style="warning" %}
+Fluent Bit 1.3 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](https://fluentbit.io) in normal operation mode allows to be configurable through [text files](../configuration/file.md) or using specific arguments in the command line, while this is the ideal deployment case, there are scenarios where a more restricted configuration is required: static configuration mode.
 

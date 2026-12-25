@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Counter
+
+{% hint style="warning" %}
+Fluent Bit 1.3 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 _Counter_ is a very simple plugin that counts how many records it's getting upon flush time. Plugin output is as follows:
 

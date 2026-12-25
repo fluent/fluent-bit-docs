@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Datadog
+
+{% hint style="warning" %}
+Fluent Bit 1.3 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The Datadog output plugin allows to ingest your logs into [Datadog](https://app.datadoghq.com/signup).
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Output Plugins
+
+{% hint style="warning" %}
+Fluent Bit 1.3 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _output plugins_ defines where [Fluent Bit](http://fluentbit.io) should flush the information it gathers from the input. At the moment the available options are the following:
 
