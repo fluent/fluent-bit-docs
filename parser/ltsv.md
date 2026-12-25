@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # LTSV Parser
+
+{% hint style="warning" %}
+Fluent Bit 1.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The **ltsv** parser allows to parse [LTSV](http://ltsv.org/) formatted texts.
 
