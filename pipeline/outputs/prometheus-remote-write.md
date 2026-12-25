@@ -1,8 +1,13 @@
 ---
 description: An output plugin to submit Prometheus Metrics using the remote write protocol
+noRobotsIndex: true
 ---
 
 # Prometheus Remote Write
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The prometheus remote write plugin allows you to take metrics from Fluent Bit and submit them to a Prometheus server through the remote write mechanism.
 

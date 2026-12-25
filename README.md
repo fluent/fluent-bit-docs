@@ -1,8 +1,13 @@
 ---
 description: High Performance Telemetry Agent for Logs, Metrics and Traces
+noRobotsIndex: true
 ---
 
 # Fluent Bit v3.1 Documentation
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 <figure><img src=".gitbook/assets/3.1.png" alt=""><figcaption></figcaption></figure>
 

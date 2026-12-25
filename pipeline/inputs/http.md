@@ -1,8 +1,13 @@
 ---
 description: The HTTP input plugin allows you to send custom records to an HTTP endpoint.
+noRobotsIndex: true
 ---
 
 # HTTP
+
+{% hint style="warning" %}
+Fluent Bit 3.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ## Configuration Parameters
 
