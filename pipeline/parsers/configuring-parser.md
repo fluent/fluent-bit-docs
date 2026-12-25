@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Configuring Parser
+
+{% hint style="warning" %}
+Fluent Bit 2.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Parsers are an important component of [Fluent Bit](http://fluentbit.io), with them you can take any unstructured log entry and give them a structure that makes easier it processing and further filtering.
 

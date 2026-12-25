@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Raspbian / Raspberry Pi
+
+{% hint style="warning" %}
+Fluent Bit 2.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit is distributed as **fluent-bit** package and is available for the Raspberry, specifically for [Raspbian](http://raspbian.org) distribution, the following versions are supported:
 

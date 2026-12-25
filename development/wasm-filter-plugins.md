@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # WASM Filter Plugins
+
+{% hint style="warning" %}
+Fluent Bit 2.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [WebAssembly](https://webassembly.org/) is binary instruction format for stack based virtual machine.
 

@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Amazon EC2
+
+{% hint style="warning" %}
+Fluent Bit 2.1 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Learn how to [install Fluent Bit and the AWS output plugins on Amazon Linux 2 via AWS Systems Manager](https://github.com/aws/aws-for-fluent-bit/tree/master/examples/fluent-bit/systems-manager-ec2).
 
