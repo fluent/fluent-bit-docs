@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # C Library API
+
+{% hint style="warning" %}
+Fluent Bit 1.7 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 [Fluent Bit](http://fluentbit.io) library is written in C language and can be used from any C or C++ application. Before digging into the specification it is recommended to understand the workflow involved in the runtime.
 
