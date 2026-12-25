@@ -1,4 +1,12 @@
+---
+noRobotsIndex: true
+---
+
 # Fluent Bit + SQL
+
+{% hint style="warning" %}
+Fluent Bit 2.2 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 Fluent Bit stream processor uses common SQL to perform record queries. The following section describe the features available and examples of it.
 
