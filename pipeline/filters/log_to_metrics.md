@@ -1,8 +1,13 @@
 ---
 description: Generate metrics from logs
+noRobotsIndex: true
 ---
 
 # Log To Metrics
+
+{% hint style="warning" %}
+Fluent Bit 3.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The _Log To Metrics Filter_ plugin allows you to generate log-derived metrics. It currently supports modes to count records, provide a gauge for field values or create a histogram. You can also match or exclude specific records based on regular expression patterns for values or nested values. This filter plugin does not actually act as a record filter and does not change or drop records. All records will pass this filter untouched and generated metrics will be emitted into a seperate metric pipeline.
 

@@ -1,8 +1,13 @@
 ---
 description: The Podman Metrics input plugin allows you to collect metrics from podman containers, so they can be exposed later as, for example, Prometheus counters and gauges.
+noRobotsIndex: true
 ---
 
 # Podman Metrics
+
+{% hint style="warning" %}
+Fluent Bit 3.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 ## Configuration Parameters
 

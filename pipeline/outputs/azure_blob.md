@@ -1,8 +1,13 @@
 ---
 description: Official and Microsoft Certified Azure Storage Blob connector
+noRobotsIndex: true
 ---
 
 # Azure Blob
+
+{% hint style="warning" %}
+Fluent Bit 3.0 has reached end of life and no longer receives updates. For supported versions, see the [current documentation](https://docs.fluentbit.io/manual).
+{% endhint %}
 
 The Azure Blob output plugin allows ingesting your records into [Azure Blob Storage](https://azure.microsoft.com/en-us/services/storage/blobs/) service. This connector is designed to use the Append Blob and Block Blob API.
 
