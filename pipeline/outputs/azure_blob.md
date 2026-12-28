@@ -23,6 +23,7 @@ Fluent Bit exposes the following configuration properties.
 | Key                                    | Description                                                                                                                                                                                                                                                                            | Default                       |
 | :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------- |
 | `account_name`                         | Azure Storage account name.                                                                                                                                                                                                                                                            | _none_                        |
+| `append_rollover`                      | When `blob_type` is `appendblob`, write to `<name>.rollover-<n>` after a blob reaches the 50,000 block limit. See [Append blob limits](#append-blob-limits).                                                                                                                           | `false`                       |
 | `auth_type`                            | Specify the type to authenticate against the service. Supported values: `key`, `sas`.                                                                                                                                                                                                  | `key`                         |
 | `auto_create_container`                | If `container_name` doesn't exist in the remote service, enabling this option handles the exception and auto-creates the container.                                                                                                                                                    | `true`                        |
 | `azure_blob_buffer_key`                | Set the Azure Blob buffer key which needs to be specified when using multiple instances of Azure Blob output plugin and buffering is enabled.                                                                                                                                          | `key`                         |
@@ -60,6 +61,20 @@ Fluent Bit exposes the following configuration properties.
 | `upload_parts_timeout`                 | Timeout for uploading parts of a blob file.                                                                                                                                                                                                                                            | `10M`                         |
 | `upload_timeout`                       | Optional. Specify a timeout for uploads. Fluent Bit will start ingesting buffer files which have been created more than `x` minutes and haven't reached `upload_file_size` limit yet.                                                                                                  | `30m`                         |
 | `workers`                              | The number of [workers](../../administration/multithreading.md#outputs) to perform flush operations for this output.                                                                                                                                                                   | `0`                           |
+
+### Append blob limits
+
+Azure allows at most 50,000 blocks in an append blob. Each chunk that Fluent Bit delivers appends one block, so with the default `flush` of 1 second a tag that logs continuously fills a blob in about 14 hours at most. Several chunks for the same tag can be delivered in one flush interval, so a busy tag can fill a blob faster. After that, Azure answers `409 BlockCountExceedsLimit` and the data for that blob is dropped once the retries run out.
+
+Set `append_rollover` to `true` to avoid this. When a blob is full, Fluent Bit writes to `<name>.rollover-1`, then `<name>.rollover-2`, and so on. New blobs are created with a conditional request (`If-None-Match: *`), so two workers that roll over at the same time don't overwrite each other.
+
+Fluent Bit remembers the current blob in memory. After a restart it tries the base name first and moves forward again on each `409`. At most 128 blobs are tried per delivery attempt. If that isn't enough, the chunk is retried and the next attempt continues from where the previous one stopped.
+
+Continuing past full blobs therefore depends on `Retry_Limit`. With the default `Retry_Limit` of `1`, a chunk gets two attempts, so it can move forward at most 256 blobs after a restart. If more full blobs come before a writable one, the chunk is discarded, or kept in the dead letter queue if that's enabled. Later chunks continue from the saved position. A low `Retry_Limit` can drop a chunk after a restart.
+
+`append_rollover` only applies to log records with `blob_type` set to `appendblob`. Files from the [Blob](../inputs/blob.md) input never roll over. Buffering can't be combined with `appendblob`, because Fluent Bit rejects that combination at startup, so `append_rollover` has no effect when `buffering_enabled` is on.
+
+An existing blob named `<name>.rollover-<n>` is treated as part of the chain, so avoid tags that produce such names for other data.
 
 ### Path templating
 
