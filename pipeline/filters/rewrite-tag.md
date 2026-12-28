@@ -267,9 +267,9 @@ As described in the [Monitoring](../../administration/monitoring.md) section, ev
 
 The `rewrite_tag` plugin exposes an additional metric called `emit_records` that counts emitted records, including when batching is enabled. In filter placement, emitted records go through the beginning of the pipeline. Input processor placement continues at the next processor stage; successfully appended inline records aren't counted as internal emitter input records.
 
-The `emit_rejected_records` metric counts records that matched a rule but weren't accepted by the emitter, for example because its memory buffer was full or because the filter [matched its own output](#avoid-emitter-cycles). These records keep the tag they had when they reached the filter. If no output matches that tag, Fluent Bit discards them.
+The `emit_rejected_records` metric counts records that matched a rule but weren't accepted by the emitter, for example because its memory buffer was full or because the filter [matched its own output](#avoid-emitter-cycles). These records keep the tag they had when they reached the filter. If no output matches that tag, Fluent Bit discards them. A record that matches a rule but whose new tag is empty isn't counted in either metric, because Fluent Bit doesn't try to emit it.
 
-In the [v2 metrics API](../../administration/monitoring.md), these metrics are named `fluentbit_filter_emit_records_total` and `fluentbit_filter_emit_rejected_records_total`. Each one appears only after its first record is counted.
+In the [v2 metrics API](../../administration/monitoring.md#v2-metrics), these metrics are named `fluentbit_filter_emit_records_total` and `fluentbit_filter_emit_rejected_records_total`. Each one appears only after its first record is counted.
 
 ### Understand the metrics
 
@@ -331,7 +331,7 @@ The _Emitter_ is an internal Fluent Bit plugin that allows other components of t
 
 Change the Emitter name in the metrics by adding the `emitter_name` configuration property described previously.
 
-When the emitter's memory buffer is full, as set by `emitter_mem_buf_limit`, it doesn't accept new records. A matching record that would go through the emitter is then kept under its original tag and isn't rewritten, regardless of the [`KEEP`](#keep) value, so it can reach outputs that match the original tag. Sizing `emitter_mem_buf_limit` for your peak load and monitoring the emitter metrics can't guarantee that every matching record is rewritten during a prolonged output outage. To keep original records that weren't rewritten from reaching outputs that expect only rewritten tags, use `match` patterns on those outputs that don't cover the original tags, and route the original tags to a separate output for quarantine or inspection. These measures don't guarantee that records are rewritten or delivered.
+When the emitter's memory buffer is full, as set by `emitter_mem_buf_limit`, it doesn't accept new records. A matching record that would go through the emitter is then kept under its original tag and isn't rewritten, regardless of the [`KEEP`](#keep) value, so it can reach outputs that match the original tag. Sizing `emitter_mem_buf_limit` for your peak load and monitoring the emitter metrics can't guarantee that every matching record is rewritten during a prolonged output outage. To keep original records that weren't rewritten from reaching outputs that expect only rewritten tags, use `match` patterns on those outputs that don't cover the original tags, and route the original tags to a separate output for quarantine or inspection. These measures don't guarantee that records are rewritten or delivered. To find out whether records are being rejected, check the `emit_rejected_records` [metric](#monitoring).
 
 In v5.2 or later, records buffered in the emitter are passed to the pipeline when Fluent Bit shuts down. Earlier versions could discard them. This doesn't guarantee delivery: records still need to reach their outputs within the shutdown [grace period](../../administration/configuring-fluent-bit/yaml/service-section.md), and records held in memory are lost if an output is unavailable.
 
