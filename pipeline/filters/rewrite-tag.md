@@ -267,6 +267,10 @@ As described in the [Monitoring](../../administration/monitoring.md) section, ev
 
 The `rewrite_tag` plugin exposes an additional metric called `emit_records` that counts emitted records, including when batching is enabled. In filter placement, emitted records go through the beginning of the pipeline. Input processor placement continues at the next processor stage; successfully appended inline records aren't counted as internal emitter input records.
 
+The `emit_rejected_records` metric counts records that matched a rule but weren't accepted by the emitter, for example because its memory buffer was full or because the filter [matched its own output](#avoid-emitter-cycles). These records keep the tag they had when they reached the filter. If no output matches that tag, Fluent Bit discards them.
+
+In the [v2 metrics API](../../administration/monitoring.md), these metrics are named `fluentbit_filter_emit_records_total` and `fluentbit_filter_emit_rejected_records_total`. Each one appears only after its first record is counted.
+
 ### Understand the metrics
 
 The following example uses the filter configuration from [Configuration example](#configuration-example), not the batching example. To query its metrics, enable the HTTP server and bind it to the local host by adding `http_server: on` and `http_listen: 127.0.0.1` to its `service` section, or `HTTP_Server On` and `HTTP_Listen 127.0.0.1` in the classic configuration. The default listen address, `0.0.0.0`, listens on all IPv4 interfaces. The HTTP server has no authentication and also serves endpoints that can change Fluent Bit, such as the hot reload endpoint. Binding to `127.0.0.1` doesn't limit access to Fluent Bit alone. Any process that shares its network namespace can reach the server. This includes other containers in the same Kubernetes pod and, when Fluent Bit uses the host network, any process on the host.
@@ -301,7 +305,8 @@ You will see metrics output similar to the following, trimmed to the keys discus
     "rewrite_tag.0": {
       "drop_records": 2,
       "add_records": 0,
-      "emit_records": 2
+      "emit_records": 2,
+      "emit_rejected_records": 0
     }
   },
   "output": {
