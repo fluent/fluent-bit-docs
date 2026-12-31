@@ -34,7 +34,7 @@ Ensure that the included files are formatted correctly and contain valid YAML co
 Fluent Bit combines the main file and every included file into one configuration before it reads any section:
 
 - Each included file's top-level sections are inserted where its `includes` entry appears, in list order. Fluent Bit reads each file in the list before it reads the next entry, and included files can have their own `includes` section.
-- Sections such as `pipeline` can appear in more than one file. Their contents are combined in the order described in the previous item. The `service` section is an exception: defining `service` more than once, in one file or across files, is an error. In v5.2.3 or later, an [overlay](#overlays) file can define `service` to change the existing settings.
+- Sections such as `pipeline` can appear in more than one file. Their contents are combined in the order described in the previous item. The `service` section is an exception: defining `service` more than once, in one file or across files, is an error. An [overlay](#overlays) file can define `service` to change the existing settings.
 - The `includes` key must be written literally as a top-level key. It can't come from a merge key (`<<`). The `includes` key isn't case-sensitive.
 
 Because included files are combined in this order, YAML anchors defined in an included file can be used by aliases that appear after the `includes` entry for that file. For details, see [Defaults](./defaults-section.md).
@@ -56,7 +56,7 @@ A file included by a wildcard can define any configuration, such as inputs that 
 
 ## Overlays
 
-In v5.2.3 or later, an `includes` entry that starts with `$overlay` names an overlay file. An overlay changes settings in the configuration that's already loaded, instead of adding its sections to it. Use overlays to keep a base configuration and change some of its settings for each site or environment.
+An `includes` entry that starts with `$overlay` names an overlay file. An overlay changes settings in the configuration that's already loaded, instead of adding its sections to it. Use overlays to keep a base configuration and change some of its settings for each site or environment.
 
 ### Overlay example
 
