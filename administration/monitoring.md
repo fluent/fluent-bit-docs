@@ -200,6 +200,8 @@ Some metrics are available only for specific plugins or runtime modes. For examp
 | `fluentbit_filter_bytes_total` | name: the name or alias for the filter instance | The number of bytes of log records that this filter instance has ingested successfully. | counter | bytes |
 | `fluentbit_filter_drop_bytes_total` | name: the name or alias for the filter instance | The number of bytes of log records dropped by the filter and removed from the data pipeline. | counter | bytes |
 | `fluentbit_filter_drop_records_total` | name: the name or alias for the filter instance | The number of log records dropped by the filter and removed from the data pipeline. | counter | records |
+| `fluentbit_filter_emit_records_total` | name: the name or alias for the filter instance | For `rewrite_tag`, the number of log records emitted with a new tag. For `multiline` in buffered parser mode, the number of input records the parser accepted, not the number of combined records emitted. | counter | records |
+| `fluentbit_filter_emit_rejected_records_total` | name: the name or alias for the filter instance | The number of log records that matched a `rewrite_tag` rule but weren't accepted by the emitter. | counter | records |
 | `fluentbit_filter_records_total` | name: the name or alias for the filter instance | The number of log records this filter has ingested successfully. | counter | records |
 | `fluentbit_hot_reloaded_times` | hostname: the hostname on running Fluent Bit | Collect the count of hot reloaded times. | counter | times |
 | `fluentbit_input_bytes_total` | name: the name or alias for the input instance | The number of bytes of log records that this input instance has ingested successfully. | counter | bytes |
