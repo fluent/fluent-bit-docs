@@ -26,6 +26,7 @@ For a cross-plugin explanation of the shared listener settings, see
 | `buffer_max_size` | Specifies the maximum buffer size to receive a request. Compatibility alias for `http_server.buffer_max_size`. | `4M` |
 | `http2` | Enable HTTP/2 support. Compatibility alias for `http_server.http2`. | `true` |
 | `http_server.max_connections` | Maximum number of concurrent active HTTP connections. `0` means unlimited. | `0` |
+| `http_server.http1_buffer_limit` | Total HTTP/1 request data held across connections and workers. `0` selects `256MiB` or `buffer_max_size`, if larger. Introduced in v6.0. See [Request buffer limit](../../administration/configuring-fluent-bit/yaml/pipeline-section.md#request-buffer-limit). | `0` |
 | `http_server.workers` | Number of HTTP listener worker threads. | `1` |
 | `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1`. | `8192` |
 | `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1`. | `256M` |

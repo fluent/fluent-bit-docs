@@ -192,6 +192,7 @@ plugin-specific behavior.
 | `http_server.max_decoded_body_size` | Set the maximum size of a request body after automatic decompression. When this key isn't set, the limit is four times `http_server.buffer_max_size`, except on the `opentelemetry` input, which uses a different default. `0` selects `100M`, for every input. Introduced in v5.2. See [Request body decompression](#request-body-decompression). | `16M` |
 | `http_server.buffer_chunk_size` | Set the allocation chunk size used for the HTTP request buffer. | `512K` |
 | `http_server.http1_max_header_size` | Set the maximum size of an HTTP/1 request line and headers, including the line-ending characters. Uses binary units: `K`, `KB`, and `KiB` all mean 1,024 bytes, and `M`/`G` scale the same way. `0` selects the default. The `http_server.buffer_max_size` limit still applies. Supported in v5.2 or later. See [Request header limits](#request-header-limits). | `32KiB` |
+| `http_server.http1_buffer_limit` | Set the total size of HTTP/1 request data that an input holds while it receives requests, counted across all its connections and workers. Uses the same binary units as `http_server.http1_max_header_size`. `0` selects `256MiB`, or `http_server.buffer_max_size` if that's larger. Introduced in v6.0. See [Request buffer limit](#request-buffer-limit). | `0` |
 | `http_server.max_connections` | Set the maximum number of concurrent active HTTP connections, counted across all workers. `0` means unlimited. The separate `net.max_connections` limit also applies, `64` connections for each listener worker by default. See [Incoming connection limits](../../networking.md#incoming-connection-limits). | `0` |
 | `http_server.workers` | Set the number of HTTP listener worker threads. | `1` |
 | `http_server.ingress_queue_event_limit` | Set the maximum number of deferred ingress queue entries. This setting applies only when the deferred ingress queue is used. See the note after this table. | `8192` |
@@ -220,6 +221,14 @@ Earlier versions don't enforce a separate header size limit; only `http_server.b
 These checks apply to HTTP/1 requests, including HTTP/1.1 requests that ask to upgrade to HTTP/2. Connections that start directly with the HTTP/2 connection preface aren't affected.
 
 Fluent Bit fails to start if `http_server.http1_max_header_size` isn't a number, is negative, or has a suffix other than `K`, `KB`, `KiB`, `M`, `MB`, `MiB`, `G`, `GB`, or `GiB`, and logs `[http_server] invalid http_server.http1_max_header_size`. The suffixes aren't case-sensitive and must follow the number without a space. Fractional values are truncated to whole bytes, and values that truncate to `0` select the default.
+
+#### Request buffer limit
+
+In v6.0 or later, Fluent Bit limits how much HTTP/1 request data an input holds in memory at one time. The `http_server.http1_buffer_limit` limit counts the bytes received for requests that Fluent Bit hasn't finished processing, across all connections and all `http_server.workers` threads of the input. When new data would take the total over the limit, Fluent Bit responds with `503 Service Unavailable` to the connection that sent it and closes that connection. Requests on other connections aren't affected, and clients can retry the rejected request.
+
+The default, `0`, selects `256MiB`, or `http_server.buffer_max_size` if that's larger, so a single request that fits the buffer limit also fits this limit when no other requests are in progress. The limit applies to HTTP/1 requests, including HTTP/1.1 requests that ask to upgrade to HTTP/2. Connections that start directly with the HTTP/2 connection preface aren't counted.
+
+Fluent Bit fails to start if `http_server.http1_buffer_limit` isn't valid under the same rules as `http_server.http1_max_header_size`, and logs `[http_server] invalid http_server.http1_buffer_limit`.
 
 #### Request body framing
 
@@ -253,11 +262,11 @@ In v5.2 or later, Fluent Bit rejects a request that it can't decompress, and res
 
 Earlier versions passed bodies with `deflate` or other unsupported encodings to the input without decompressing them. If your clients send `deflate`, switch them to `gzip`, `zstd`, or `snappy` before you upgrade.
 
-When `oauth2.validate` is enabled on the `http` or `opentelemetry` input, Fluent Bit v5.2 or later validates the token before it decompresses the body, so a request without a valid token is rejected with `401` before decompression. In v5.0 and v5.1, Fluent Bit decompressed the body first and validated the token afterward, so unauthenticated requests could still use decompression resources. On the `http` input with `enable_health_endpoint` enabled, `GET /health` requests don't require a token. Fluent Bit responds with `400` to a `GET /health` request that has a body, a `Content-Length` greater than `0`, or any `Content-Encoding` header, without decompressing the body. This check applies whether or not `oauth2.validate` is enabled.
+When `oauth2.validate` is enabled on the `http` or `opentelemetry` input, Fluent Bit v5.2 or later validates the token before it decompresses the body, so a request without a valid token is rejected with `401` before decompression. In v5.0 and v5.1, Fluent Bit decompressed the body first and validated the token afterward, so unauthenticated requests could still use decompression resources. On the `http` input with `enable_health_endpoint` enabled, `GET /health` requests don't require a token. Fluent Bit responds with `400` to a `GET /health` request that has a body, a `Content-Length` greater than `0`, chunked transfer encoding, or any `Content-Encoding` header, without decompressing the body. A request with another `Transfer-Encoding` value is closed without a response, as described in [Request body framing](#request-body-framing). This check applies whether or not `oauth2.validate` is enabled.
 
 The `splunk`, `elasticsearch`, and `prometheus_remote_write` inputs also check each request before they decompress its body. The `splunk` input checks the `HEC` token when `splunk_token` is set, the method, the endpoint, and, on the raw endpoints, that a `Content-Type` header is present. The `elasticsearch` input checks the method, the `/_bulk` endpoint, and that the `Content-Type` header is `application/x-ndjson` or `application/json`. The `prometheus_remote_write` input checks the method and, when `uri` is set, the request path. Fluent Bit answers a request that fails one of these checks with an error status, `400`, `401`, or `403`, without decompressing its body.
 
-These checks don't reduce how much Fluent Bit reads: it receives each whole request before it checks it, so `http_server.buffer_max_size` still limits a request that's rejected.
+In v6.0 or later, Fluent Bit runs these checks on an HTTP/1 request as soon as its headers are complete. When a check fails, Fluent Bit sends the error status and closes the connection without waiting for the body. On the `http` input, this applies when `oauth2.validate` or `enable_health_endpoint` is enabled, and on the `opentelemetry` input when `oauth2.validate` is enabled. For HTTP/2 requests, and in earlier versions, Fluent Bit receives each whole request before it checks it, so `http_server.buffer_max_size` still limits a request that's rejected.
 
 #### Request parser limits
 
