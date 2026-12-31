@@ -54,7 +54,7 @@ The plugin supports the following configuration parameters:
 | `thread.ring_buffer.window` | Percentage threshold (1-100) of the ring buffer capacity at which a flush is triggered when running in [threaded](../../administration/multithreading.md) mode. | `5` |
 | `threaded` | Indicates whether to run this input in its own [thread](../../administration/multithreading.md#inputs). | `false` |
 | `truncate_long_lines` | When enabled, truncates lines that exceed the buffer capacity after input encoding conversion to UTF-8. Use this option when dealing with character encoding conversions that might expand the line length. | `false` |
-| `unicode.encoding` | Set the Unicode character encoding of the file data, which Fluent Bit converts to UTF-8. Supported values: `UTF-16LE`, `UTF-16BE`, and `auto`. With `auto`, Fluent Bit detects the encoding of each file. See [Unicode encoding detection](#unicode-encoding-detection). When this parameter is set, Fluent Bit adds one byte to `buffer_chunk_size` and `buffer_max_size` if needed, so that it reads UTF-16 data in whole two-byte units. In v5.2.3 or later, a character split between two reads is kept until the rest of it arrives. | _none_ |
+| `unicode.encoding` | Set the Unicode character encoding of the file data, which Fluent Bit converts to UTF-8. Supported values: `UTF-16LE`, `UTF-16BE`, and `auto`. With `auto`, Fluent Bit detects the encoding of each file. See [Unicode encoding detection](#unicode-encoding-detection). When this parameter is set, Fluent Bit adds one byte to `buffer_chunk_size` and `buffer_max_size` if needed, so that it reads UTF-16 data in whole two-byte units. In v6.0 or later, a character split between two reads is kept until the rest of it arrives. | _none_ |
 | `watcher_interval` | Set the interval for the watcher that monitors symbolic link rotation. This is an advanced option for fine-tuning how often Fluent Bit checks if symbolic links have been rotated. | `2s` |
 | `windows.path_encoding` | Windows only. Set the encoding Fluent Bit uses to interpret the configured `path` value. Supported values: `ansi`, `utf8` (also accepted as `utf-8`). See [Windows path encoding](#windows-path-encoding). | `ansi` |
 
@@ -615,7 +615,7 @@ To enable encoding conversion, you will use one of the following two parameters 
 
 ### Unicode encoding detection
 
-In v5.2.3 or later, when `unicode.encoding` is `auto`, Fluent Bit detects the encoding of each file once and uses it for the rest of that file:
+In v6.0 or later, when `unicode.encoding` is `auto`, Fluent Bit detects the encoding of each file once and uses it for the rest of that file:
 
 - Fluent Bit checks the start of the file, including any byte order mark (BOM), and selects UTF-8, UTF-16LE, or UTF-16BE. UTF-8 data isn't converted. A BOM at the start of the file is removed. If the file holds fewer than four bytes and no line break, Fluent Bit waits for more data before it decides.
 - Fluent Bit can start reading partway through a file, for example from an offset saved in the `db` file after a restart, or at the end of the file when `read_from_head` is `false`. It then reads the start of the file to detect the encoding, and continues from that position.
