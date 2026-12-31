@@ -257,6 +257,45 @@ pipeline:
 | `per_record_routing` | When set to `true`, enables per-record evaluation. Defaults to `false`. |
 | `to.outputs` | An array of output names or aliases to send matching records to. |
 
+### Processors on routed inputs
+
+An input with a `routes` block can set `processors` as a list, instead of as a map keyed by signal type. Fluent Bit installs the list once for each signal type that has routes, and runs the processors in list order before it routes the records. Routes for the same signal type share one processor chain, so two `logs` routes don't run the processors twice.
+
+{% tabs %}
+{% tab title="fluent-bit.yaml" %}
+
+```yaml
+pipeline:
+  inputs:
+    - name: dummy
+      tag: app
+      processors:
+        - name: content_modifier
+          action: insert
+          key: environment
+          value: production
+      routes:
+        logs:
+          - name: all
+            condition:
+              default: true
+            to:
+              outputs:
+                - stdout
+
+  outputs:
+    - name: stdout
+```
+
+{% endtab %}
+{% endtabs %}
+
+Fluent Bit stops with an error when:
+
+- A processor in the list can't be loaded. The error is `cannot load processor '<processor>' on input '<input>'`.
+- A processor doesn't support one of the routed signal types. The error is `processor '<processor>' does not support the routed signal on input '<input>'`.
+- An input without routes, or an output, sets `processors` as a list. The error is `<section> processors must be a mapping keyed by signal type`.
+
 ### Condition rules
 
 Each rule in the `condition.rules` array must include:

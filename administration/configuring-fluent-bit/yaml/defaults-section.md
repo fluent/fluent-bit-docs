@@ -40,7 +40,7 @@ pipeline:
 
 The resulting service has `flush: 1`, `grace: 2`, and `log_level: info`. The `flush` key written in the `service` section overrides the value from `service_defaults`.
 
-The `defaults` section doesn't create a `service` section. Defining `service` more than once, in one file or across included files, is still an error. To share service settings, use a merge key as shown in the previous example.
+The `defaults` section doesn't create a `service` section. Defining `service` more than once, in one file or across included files, is still an error. To share service settings, use a merge key as shown in the previous example. An [overlay](./includes-section.md#overlays) file can also define `service` to change the settings of the main configuration.
 
 ## Rules for the `defaults` section
 
