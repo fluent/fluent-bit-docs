@@ -36,7 +36,7 @@ For a cross-plugin explanation of the shared listener settings, see
 | `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. | `8192` |
 | `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. | `256M` |
 | `http_server.max_decoded_body_size` | Maximum size of an `OTLP/HTTP` body after decompression. Defaults to `buffer_max_size`. Supported in v5.2 or later. See [Request size limits](#request-size-limits). | 64 MiB |
-| `json_max_tokens` | Maximum number of JSON tokens in one `OTLP/HTTP` JSON request. Each object, array, key, and value counts as one token. Must be a positive integer. Introduced in v5.2.3. See [JSON parsing limits](#json-parsing-limits). | `2097152` |
+| `json_max_tokens` | Maximum number of JSON tokens in one `OTLP/HTTP` JSON request. Each object, array, key, and value counts as one token. Must be a positive integer. Introduced in v6.0. See [JSON parsing limits](#json-parsing-limits). | `2097152` |
 | `listen` | The network address to listen on. | `0.0.0.0` |
 | `log_level` | Specifies the log level for this plugin. If not set here, the plugin uses the global log level specified in the `service` section of your configuration file. | `info` |
 | `log_suppress_interval` | Suppresses log messages from this plugin that appear similar within a specified time interval. `0` no suppression. | `0` |
@@ -180,7 +180,7 @@ The plugin limits each `OTLP/GRPC` request to `grpc_max_frames` gRPC messages, `
 
 ### JSON parsing limits
 
-In v5.2.3 or later, the plugin checks the structure of each `OTLP/HTTP` request that has a JSON `Content-Type` header, or no `Content-Type` header, before it decodes the JSON. The check applies two limits:
+In v6.0 or later, the plugin checks the structure of each `OTLP/HTTP` request that has a JSON `Content-Type` header, or no `Content-Type` header, before it decodes the JSON. The check applies two limits:
 
 - `json_max_tokens` limits the number of tokens in the payload, `2097152` by default. Each object, array, key, and value counts as one token.
 - Objects and arrays can be nested at most 64 levels deep. You can't change this limit.
