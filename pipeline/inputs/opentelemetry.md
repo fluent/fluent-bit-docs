@@ -36,6 +36,7 @@ For a cross-plugin explanation of the shared listener settings, see
 | `http_server.ingress_queue_event_limit` | Maximum number of deferred ingress queue entries. Applies only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. | `8192` |
 | `http_server.ingress_queue_byte_limit` | Maximum size of the deferred ingress queue. Applies only when `http_server.workers` is greater than `1` or `oauth2.validate` is `true`. | `256M` |
 | `http_server.max_decoded_body_size` | Maximum size of an `OTLP/HTTP` body after decompression. Defaults to `buffer_max_size`. Supported in v5.2 or later. See [Request size limits](#request-size-limits). | 64 MiB |
+| `json_max_tokens` | Maximum number of JSON tokens in one `OTLP/HTTP` JSON request. Each object, array, key, and value counts as one token. Must be a positive integer. Introduced in v5.2.3. See [JSON parsing limits](#json-parsing-limits). | `2097152` |
 | `listen` | The network address to listen on. | `0.0.0.0` |
 | `log_level` | Specifies the log level for this plugin. If not set here, the plugin uses the global log level specified in the `service` section of your configuration file. | `info` |
 | `log_suppress_interval` | Suppresses log messages from this plugin that appear similar within a specified time interval. `0` no suppression. | `0` |
@@ -176,6 +177,24 @@ Messages compressed with `gzip`, `zstd`, or `snappy` (set by the `grpc-encoding`
 The plugin limits each `OTLP/GRPC` request to `grpc_max_frames` gRPC messages, `1024` by default. These are the length-prefixed messages in the request body, not HTTP/2 frames. A request with more messages is rejected with gRPC status `8 (RESOURCE_EXHAUSTED)` and the message `too many gRPC frames`, and none of its data is ingested. If an earlier message in the request exceeds another limit, that limit's error is returned instead.
 
 `grpc_max_frames` must be a whole number from `1` to `2147483647`. Otherwise, Fluent Bit logs `grpc_max_frames must be a positive integer` and fails to start. If the value is loaded by a hot reload, the reload is aborted and Fluent Bit exits.
+
+### JSON parsing limits
+
+In v5.2.3 or later, the plugin checks the structure of each `OTLP/HTTP` request that has a JSON `Content-Type` header, or no `Content-Type` header, before it decodes the JSON. The check applies two limits:
+
+- `json_max_tokens` limits the number of tokens in the payload, `2097152` by default. Each object, array, key, and value counts as one token.
+- Objects and arrays can be nested at most 64 levels deep. You can't change this limit.
+
+A request that exceeds either limit is rejected with `413` and the message `OTLP JSON token or nesting limit exceeded`, and none of its data is ingested. A payload that fails the structure check is rejected with `400` and the message `invalid JSON payload`. `OTLP/GRPC` requests aren't affected.
+
+When `raw_traces` is `true`, the traces endpoint (`/v1/traces`) makes two exceptions:
+
+- A request without a `Content-Type` header whose body doesn't start with a JSON object skips the check and is forwarded as a raw trace.
+- A request whose body starts with a JSON object but fails the structure check is forwarded as a raw trace instead of being rejected with `400`.
+
+Other requests to the traces endpoint that exceed `json_max_tokens` or the nesting limit are still rejected with `413` when `raw_traces` is `true`.
+
+`json_max_tokens` must be a whole number from `1` to `2147483647`. Otherwise, Fluent Bit logs `json_max_tokens must be a positive integer` and fails to start.
 
 ### Metrics decode limits
 
