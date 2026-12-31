@@ -54,7 +54,7 @@ The plugin supports the following configuration parameters:
 | `thread.ring_buffer.window` | Percentage threshold (1-100) of the ring buffer capacity at which a flush is triggered when running in [threaded](../../administration/multithreading.md) mode. | `5` |
 | `threaded` | Indicates whether to run this input in its own [thread](../../administration/multithreading.md#inputs). | `false` |
 | `truncate_long_lines` | When enabled, truncates lines that exceed the buffer capacity after input encoding conversion to UTF-8. Use this option when dealing with character encoding conversions that might expand the line length. | `false` |
-| `unicode.encoding` | Set the Unicode character encoding of the file data. This parameter requests two-byte aligned chunk and buffer sizes. If data isn't aligned for two bytes, Fluent Bit will use two-byte alignment automatically to avoid character breakages on consuming boundaries. Supported values: `UTF-16LE`, `UTF-16BE`, and `auto`. | _none_ |
+| `unicode.encoding` | Set the Unicode character encoding of the file data, which Fluent Bit converts to UTF-8. Supported values: `UTF-16LE`, `UTF-16BE`, and `auto`. With `auto`, Fluent Bit detects the encoding of each file. See [Unicode encoding detection](#unicode-encoding-detection). When this parameter is set, Fluent Bit adds one byte to `buffer_chunk_size` and `buffer_max_size` if needed, so that it reads UTF-16 data in whole two-byte units. In v5.2.3 or later, a character split between two reads is kept until the rest of it arrives. | _none_ |
 | `watcher_interval` | Set the interval for the watcher that monitors symbolic link rotation. This is an advanced option for fine-tuning how often Fluent Bit checks if symbolic links have been rotated. | `2s` |
 | `windows.path_encoding` | Windows only. Set the encoding Fluent Bit uses to interpret the configured `path` value. Supported values: `ansi`, `utf8` (also accepted as `utf-8`). See [Windows path encoding](#windows-path-encoding). | `ansi` |
 
@@ -112,7 +112,7 @@ Upon restart, Fluent Bit resumes from the last committed checkpoint. This ensure
 {% hint style="info" %}
 The `unicode.encoding` parameter is dependent on the `simdutf` library, which is itself dependent on C++ version 11 or later. In environments that use earlier versions of C++, the `unicode.encoding` parameter will fail.
 
-Additionally, the `auto` setting for `unicode.encoding` isn't supported in all cases, and can make mistakes when it tries to guess the correct encoding. For best results, use either the `UTF-16LE` or `UTF-16BE` setting if you know the encoding type of the target file.
+The `auto` setting detects the encoding of each file from the start of the file. Detection is most reliable for files that start with a byte order mark (BOM). If you know the encoding of the target files, set `UTF-16LE` or `UTF-16BE` instead. See [Unicode encoding detection](#unicode-encoding-detection).
 {% endhint %}
 
 ## Monitor a large number of files
@@ -612,6 +612,17 @@ To enable encoding conversion, you will use one of the following two parameters 
 
    - Use Case: Essential for logs from older systems or applications configured for specific regions, common in East Asia and Eastern Europe.
    - Supported values: You can use any of the names or aliases in the following list.
+
+### Unicode encoding detection
+
+In v5.2.3 or later, when `unicode.encoding` is `auto`, Fluent Bit detects the encoding of each file once and uses it for the rest of that file:
+
+- Fluent Bit checks the start of the file, including any byte order mark (BOM), and selects UTF-8, UTF-16LE, or UTF-16BE. UTF-8 data isn't converted. A BOM at the start of the file is removed. If the file holds fewer than four bytes and no line break, Fluent Bit waits for more data before it decides.
+- Fluent Bit can start reading partway through a file, for example from an offset saved in the `db` file after a restart, or at the end of the file when `read_from_head` is `false`. It then reads the start of the file to detect the encoding, and continues from that position.
+- If the file is truncated, Fluent Bit detects the encoding again. A new file that replaces a rotated file is detected separately.
+- If Fluent Bit can't detect the encoding, it logs the warning `could not detect Unicode encoding for <file>` and reads the file as UTF-8.
+
+In earlier versions, `auto` guessed the encoding again for each chunk that Fluent Bit read, so the result could change within a file.
 
 ### East Asian encodings
 
