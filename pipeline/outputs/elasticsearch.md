@@ -10,49 +10,53 @@ In Fluent Bit 5.1 and later, `elasticsearch` is accepted as an alias for the plu
 
 ## Configuration parameters
 
-| Key | Description | Default |
-| :--- | :--- | :--- |
-| `aws_auth` | Enable AWS Sigv4 Authentication for Amazon OpenSearch Service. | `Off` |
-| `aws_external_id` | External ID for the AWS IAM Role specified with `aws_role_arn`. | _none_ |
-| `aws_profile` | AWS profile name. | _none_ |
-| `aws_region` | Specify the AWS region for Amazon OpenSearch Service. | _none_ |
-| `aws_role_arn` | AWS IAM Role to assume to put records to your Amazon cluster. | _none_ |
-| `aws_service_name` | Service name to use in AWS Sigv4 signature. For integration with Amazon OpenSearch Serverless, set to `aoss`. See [Amazon OpenSearch Serverless](opensearch.md) for more information. | `es` |
-| `aws_sts_endpoint` | Specify the custom STS endpoint to be used with STS API for Amazon OpenSearch Service. | _none_ |
-| `buffer_size` | Specify the buffer size used to read the response from the Elasticsearch HTTP service. Use for debugging purposes where required to read full responses. Response size grows depending of the number of records inserted. To use an unlimited amount of memory, set this value to `False`. Otherwise set the value according to the [Unit Size](../../administration/configuring-fluent-bit.md#unit-sizes). | `512k` |
-| `cloud_auth` | Specify the credentials to use to connect to Elastic's Elasticsearch Service running on Elastic Cloud. | _none_ |
-| `cloud_id` | If using Elastic's Elasticsearch Service you can specify the `cloud_id` of the cluster running. The string has the format `<deployment_name>:<base64_info>`. Once decoded, the `base64_info` string has the format `<deployment_region>$<elasticsearch_hostname>$<kibana_hostname>`. | _none_ |
-| `compress` | Set payload compression mechanism. Option available is `gzip`. | _none_ |
-| `current_time_index` | Use current time for index generation instead of message record. | `Off` |
-| `drop_unrecoverable_records` | Drop records that the `_bulk` API rejects with an unrecoverable error instead of retrying them. Enabling this option causes data loss. See [Bulk retries](#bulk-retries). Supported in v5.1.3 or later. | `Off` |
-| `generate_id` | When enabled, generate `_id` for outgoing records. This prevents duplicate records when retrying ES. See [Bulk retries](#bulk-retries). | `Off` |
-| `host` | IP address or hostname of the target Elasticsearch instance. | `127.0.0.1` |
-| `http_api_key` | API key for authenticating with Elasticsearch. Must be `base64` encoded. If `http_user` or `cloud_auth` are defined, this parameter is ignored. | _none_ |
-| `http_passwd` | Password for user defined in `http_user`. | _none_ |
-| `http_user` | Optional username credential for Elastic X-Pack access. | _none_ |
-| `id_key` | If set, `_id` will be the value of the key from the incoming record and `generate_id` option is ignored. | _none_ |
-| `include_tag_key` | When enabled, appends the Tag name to the record. | `Off` |
-| `index` | Index name. | `fluent-bit` |
-| `logstash_dateformat` | Time format based on [strftime](https://man7.org/linux/man-pages/man3/strftime.3.html) to generate the second part of the Index name. | `%Y.%m.%d` |
-| `logstash_format` | Enable Logstash format compatibility. This option takes a Boolean value: `True/False`, `On/Off`. | `Off` |
-| `logstash_prefix` | When `logstash_format` is enabled, the Index name is composed using a prefix and the date. For example, if `logstash_prefix` is equal to `mydata` your index will become `mydata-YYYY.MM.DD`. The last string appended belongs to the date when the data is being generated. | `logstash` |
-| `logstash_prefix_key` | When included, the value of the key in the record is evaluated as a key reference and overrides `logstash_prefix` for index generation. If the key/value isn't found in the record then the `logstash_prefix` option acts as a fallback. The parameter is expected to be a [record accessor](../../administration/configuring-fluent-bit/classic-mode/record-accessor.md). | _none_ |
-| `logstash_prefix_separator` | Set a separator between `logstash_prefix` and date. | `-` |
-| `path` | Elasticsearch accepts new data on HTTP query path `/_bulk`. You can also serve Elasticsearch behind a reverse proxy on a sub-path. Define the path by adding a path prefix in the indexing HTTP POST URI. | _none_ |
-| `pipeline` | Define which pipeline the database should use. For performance reasons, it's strongly suggested to do parsing and filtering on Fluent Bit side, and avoid pipelines. | _none_ |
-| `port` | TCP port of the target Elasticsearch instance. | `9200` |
-| `replace_dots` | When enabled, replace field name dots with underscore. Required by Elasticsearch 2.0-2.3. | `Off` |
-| `suppress_type_name` | When enabled, mapping types is removed and `type` option is ignored. Elasticsearch 8.0.0 or higher [no longer supports mapping types](https://www.elastic.co/docs/manage-data/data-store/mapping/removal-of-mapping-types). | `Off` |
-| `tag_key` | When `include_tag_key` is enabled, this property defines the key name for the tag. | `flb-key` |
-| `time_key` | When `logstash_format` is enabled, each record will get a new timestamp field. The `time_key` property defines the name of that field. | `@timestamp` |
-| `time_key_format` | When `logstash_format` is enabled, this property defines the format of the timestamp. | `%Y-%m-%dT%H:%M:%S` |
-| `time_key_nanos` | When `logstash_format` is enabled, enabling this property sends nanosecond precision timestamps. | `Off` |
-| `trace_error` | Log diagnostics whenever a bulk request doesn't fully succeed, either because Elasticsearch reported failed operations or because Fluent Bit couldn't interpret the bulk response. Logs the request payload at `debug` level and the Elasticsearch response at `error` level. | `Off` |
-| `trace_output` | Print all Elasticsearch API request payloads to `stdout` for diagnostics. | `Off` |
-| `type` | Type name. | `_doc` |
-| `upstream` | Path to an upstream configuration file that defines multiple Elasticsearch nodes. When set, Fluent Bit sends each flush to the next node in round-robin order and ignores `host`, `port`, and the host from `cloud_id`. See [Upstream servers](#upstream-servers). Supported in v5.1 or later. | _none_ |
-| `workers` | The number of [workers](../../administration/multithreading.md#outputs) to perform flush operations for this output. | `2` |
-| `write_operation` | Operation type for records. Can be any of: `create`, `index`, `update`, `upsert`. | `create` |
+The **Allows overrides** column indicates whether a key can be overridden in the `NODE` section of an
+[Upstream](../../administration/configuring-fluent-bit/classic-mode/upstream-servers.md)
+configuration.
+
+| Key | Description | Default | Allows overrides |
+| :--- | :--- | :--- | :--- |
+| `aws_auth` | Enable AWS SigV4 Authentication for Amazon OpenSearch Service. | `Off` | Yes |
+| `aws_external_id` | External ID for the AWS IAM Role specified with `aws_role_arn`. | _none_ | Yes |
+| `aws_profile` | AWS profile name. | _none_ | Yes |
+| `aws_region` | Specify the AWS region for Amazon OpenSearch Service. | _none_ | Yes |
+| `aws_role_arn` | AWS IAM Role to assume to put records to your Amazon cluster. | _none_ | Yes |
+| `aws_service_name` | Service name to use in AWS SigV4 signature. For integration with Amazon OpenSearch Serverless, set to `aoss`. See [Amazon OpenSearch Serverless](opensearch.md) for more information. | `es` | Yes |
+| `aws_sts_endpoint` | Specify the custom STS endpoint to be used with STS API for Amazon OpenSearch Service. | _none_ | Yes |
+| `buffer_size` | Specify the buffer size used to read the response from the Elasticsearch HTTP service. Use for debugging purposes where required to read full responses. Response size grows depending of the number of records inserted. To use an unlimited amount of memory, set this value to `False`. Otherwise set the value according to the [Unit Size](../../administration/configuring-fluent-bit.md#unit-sizes). | `512k` | Yes |
+| `cloud_auth` | Specify the credentials to use to connect to Elastic's Elasticsearch Service running on Elastic Cloud. | _none_ | Yes |
+| `cloud_id` | If using Elastic's Elasticsearch Service you can specify the `cloud_id` of the cluster running. The string has the format `<deployment_name>:<base64_info>`. After decoding, the `base64_info` string has the format `<deployment_region>$<elasticsearch_hostname>$<kibana_hostname>`. | _none_ | No |
+| `compress` | Set payload compression mechanism. Option available is `gzip`. | _none_ | Yes |
+| `current_time_index` | Use current time for index generation instead of message record. | `Off` | Yes |
+| `drop_unrecoverable_records` | Drop records that the `_bulk` API rejects with an unrecoverable error instead of retrying them. Enabling this option causes data loss. See [Bulk retries](#bulk-retries). Supported in v5.1.3 or later. | `Off` | Yes |
+| `generate_id` | When enabled, generate `_id` for outgoing records. This prevents duplicate records when retrying ES. See [Bulk retries](#bulk-retries). | `Off` | Yes |
+| `host` | IP address or hostname of the target Elasticsearch instance. | `127.0.0.1` | Yes. Default value isn't applicable for `NODE` section of Upstream configuration, which requires `host` to be specified. |
+| `http_api_key` | API key for authenticating with Elasticsearch. Must be `base64` encoded. If `http_user` or `cloud_auth` are defined, this parameter is ignored. | _none_ | Yes |
+| `http_passwd` | Password for user defined in `http_user`. | _none_ | Yes |
+| `http_user` | Optional username credential for Elastic X-Pack access. | _none_ | Yes |
+| `id_key` | If set, `_id` is the value of the key from incoming record, and `generate_id` option is ignored. | _none_ | Yes |
+| `include_tag_key` | When enabled, it appends the Tag name to the record. | `Off` | Yes |
+| `index` | Index name. | `fluent-bit` | Yes |
+| `logstash_dateformat` | Time format based on [strftime](https://man7.org/linux/man-pages/man3/strftime.3.html) to generate the second part of the Index name. | `%Y.%m.%d` | Yes |
+| `logstash_format` | Enable Logstash format compatibility. This option takes a Boolean value: `True/False`, `On/Off`. | `Off` | Yes |
+| `logstash_prefix` | When `logstash_format` is enabled, the Index name is composed using a prefix and the date. For example, if `logstash_prefix` is equal to `mydata`, your index becomes `mydata-YYYY.MM.DD`. The last string appended belongs to the date when the data is being generated. | `logstash` | Yes |
+| `logstash_prefix_key` | When included: the value of the key in the record will be evaluated as key reference and overrides `logstash_prefix` for index generation. If the key/value isn't found in the record, the `logstash_prefix` option will act as a fallback. The parameter is expected to be a [record accessor](../../administration/configuring-fluent-bit/classic-mode/record-accessor.md). | _none_ | Yes |
+| `logstash_prefix_separator` | Set a separator between `logstash_prefix` and date. | `-` | Yes |
+| `path` | Elasticsearch accepts new data on HTTP query path `/_bulk`. You can also serve Elasticsearch behind a reverse proxy on a sub-path. Define the path by adding a path prefix in the indexing HTTP POST URI. | _none_ | Yes |
+| `pipeline` | Define which pipeline the database should use. For performance reasons, it's strongly suggested to do parsing and filtering on Fluent Bit side, and avoid pipelines. | _none_ | Yes |
+| `port` | TCP port of the target Elasticsearch instance. | `9200` | Yes. Default value isn't applicable for `NODE` section of Upstream configuration, which requires `port` to be specified. |
+| `replace_dots` | When enabled, replace field name dots with underscore. Required by Elasticsearch 2.0-2.3. | `Off` | Yes |
+| `suppress_type_name` | When enabled, mapping types is removed and `type` option is ignored. Elasticsearch 8.0.0 or later [no longer supports mapping types](https://www.elastic.co/docs/manage-data/data-store/mapping/removal-of-mapping-types), which requires this value to be `On`. | `Off` | Yes |
+| `tag_key` | When `include_tag_key` is enabled, this property defines the key name for the tag. | `flb-key` | Yes |
+| `time_key` | When `logstash_format` is enabled, each record gets a new timestamp field. The `time_key` property defines the name of that field. | `@timestamp` | Yes |
+| `time_key_format` | When `logstash_format` is enabled, this property defines the format of the timestamp. | `%Y-%m-%dT%H:%M:%S` | Yes |
+| `time_key_nanos` | When `logstash_format` is enabled, enabling this property sends nanosecond precision timestamps. | `Off` | Yes |
+| `trace_error` | Log diagnostics whenever a bulk request doesn't fully succeed, either because Elasticsearch reported failed operations or because Fluent Bit couldn't interpret the bulk response. Logs the request payload at `debug` level and the Elasticsearch response at `error` level. | `Off` | Yes |
+| `trace_output` | Print all Elasticsearch API request payloads to `stdout` for diagnostics. | `Off` | Yes |
+| `type` | Type name. | `_doc` | Yes |
+| `upstream` | If plugin will connect to an `upstream` instead of a basic host, this property defines the path for the Upstream configuration file, for more details about this, see [Upstream Servers](../../administration/configuring-fluent-bit/classic-mode/upstream-servers.md). | _none_ | No |
+| `workers` | The number of [workers](../../administration/multithreading.md#outputs) to perform flush operations for this output. | `2` | No |
+| `write_operation` | Operation type for records. Can be any of: `create`, `index`, `update`, `upsert`. | `create` | Yes |
 
 If you have used a common relational database, the parameters `index` and `type` can be compared to the `database` and `table` concepts.
 
@@ -65,6 +69,10 @@ In YAML configuration, quote any [strftime](https://man7.org/linux/man-pages/man
 ### TLS / SSL
 
 The Elasticsearch output plugin supports TLS/SSL. For more details about the properties available and general configuration, see [TLS/SSL](../../administration/transport-security.md).
+
+### AWS SigV4 authentication and upstream servers
+
+The `http_proxy`, `no_proxy`, and `tls.*` parameters used for AWS SigV4 Authentication (for connection of plugin to AWS to generate authentication signature) are never picked from the `NODE` section of the [Upstream](../../administration/configuring-fluent-bit/classic-mode/upstream-servers.md) configuration, except `tls.verify_hostname` parameter, which effective value is logical OR of `tls.verify_hostname` parameter from the plugin configuration and `tls.verify_hostname` parameter from the `NODE` section. However, `tls` parameters for connection of the plugin to Elasticsearch can be overridden in the `NODE` section of Upstream, even if AWS authentication is used.
 
 ### `write_operation`
 
@@ -127,31 +135,19 @@ A name that Fluent Bit formats can be at most 255 bytes. If a Logstash-format na
 
 In v5.1 or later, the `upstream` parameter points the output at an upstream configuration file instead of a single `host` and `port`. The file defines a list of nodes, and Fluent Bit sends each flush to the next node in round-robin order. The file can use the classic format, with one `[UPSTREAM]` section and one `[NODE]` section for each node, or the YAML format, with an `upstream_servers` section. For the file format and the per-node TLS settings, see [Upstream servers (YAML)](../../administration/configuring-fluent-bit/yaml/upstream-servers-section.md) or [Upstream servers (classic)](../../administration/configuring-fluent-bit/classic-mode/upstream-servers.md).
 
-When `upstream` is set, `host`, `port`, and the host from `cloud_id` are ignored. Fluent Bit stops at startup if the file can't be loaded or doesn't define any nodes. Configure TLS in each node's definition. Define one upstream group in each file.
+When `upstream` is set Fluent Bit stops at startup if the file can't be loaded or doesn't define any nodes. Configure TLS in each node's definition. Define one upstream group in each file.
 
 In v5.2 or later, a relative `upstream` path is resolved from the directory of the main configuration file first, and from the working directory if the file isn't found there. Earlier versions check the working directory first. Use an absolute path to avoid ambiguity.
-
-A node can also set any of the following parameters. A value set on a node applies to requests sent to that node, and the output's value is used for any parameter the node doesn't set:
-
-- Index and document: `index`, `type`, `logstash_format`, `logstash_prefix`, `logstash_prefix_key`, `logstash_prefix_separator`, `logstash_dateformat`, `current_time_index`, `suppress_type_name`, `replace_dots`, `generate_id`, `id_key`, `write_operation`.
-- Request: `path`, `pipeline`, `compress`, `buffer_size`.
-- Authentication: `http_user`, `http_passwd`, `http_api_key`.
-- AWS: `aws_auth`, `aws_region`, `aws_service_name`, `aws_sts_endpoint`, `aws_profile`, `aws_role_arn`, `aws_external_id`.
-
-All other parameters, including `cloud_auth`, apply to every node and can't be set for each node.
 
 When you use per-node settings, keep these behaviors in mind:
 
 - Fluent Bit stops at startup if a node sets an invalid value for `logstash_format`, `replace_dots`, `suppress_type_name`, `current_time_index`, `generate_id`, `aws_auth`, `id_key`, or `logstash_prefix_key`.
-- Enabling `aws_auth` on the output requires `aws_region` on the output, even if every node sets its own `aws_region`. Enabling `aws_auth` only on a node requires `aws_region` on that node or the output. Otherwise, Fluent Bit stops at startup.
-- If the output sets `write_operation` to `update` or `upsert`, the output must also set `id_key` or `generate_id`, or Fluent Bit stops at startup. A node's `id_key` doesn't satisfy this check.
-- Node values for `buffer_size` and `write_operation` aren't validated at startup. If a node sets `write_operation` to `update` or `upsert`, make sure `id_key` or `generate_id` is set for that node or the output.
-- On a node, any `compress` value other than `gzip` turns compression off for that node.
+- Enabling `aws_auth` only on a node requires `aws_region` on that node or the output. Otherwise, Fluent Bit stops at startup.
+- If the output sets `write_operation` to `update` or `upsert`, the output must also set `id_key` or `generate_id`, or Fluent Bit stops at startup. A node's `id_key` satisfies this check.
 - Credentials resolve key by key. If `http_user` is set on the node or the output, Fluent Bit uses basic authentication, and a node's `http_api_key` has no effect.
-- A node doesn't inherit `aws_role_arn` or `aws_external_id` from the output, and the output's role isn't used in upstream mode. To assume a role for a node with `aws_auth` enabled, set `aws_role_arn`, and `aws_external_id` if the role requires it, on that node.
 - Node values can reference environment variables, such as `${ES_PASSWORD}`.
 - All flushes share one rotation, so a retry goes to whichever node is next when the retry runs. Other flushes can advance the rotation in between, so the retry can reach a different node or the original one.
-- In v5.1.2 or later, a `_bulk` response can report that only some documents failed. Fluent Bit then re-sends the remaining documents as they were built for the original node (see [Bulk retries](#bulk-retries)). The `index`, `type`, `write_operation`, and `_id` values in that payload come from the original node, while the `path`, `pipeline`, credentials, and `compress` settings of the node that receives the retry apply. If nodes write to different indices, a retried document can land in an index set for another node. If nodes use different ingest pipelines, a retried document can be processed by another node's pipeline.
+- In v5.1.2 or later, a `_bulk` response can report that only some documents failed. Fluent Bit then re-sends the remaining documents as they were built for the original node (see [Bulk retries](#bulk-retries)). The `index`, `type`, `write_operation`, `_id`, `path`, and `pipeline` values in that payload come from the original node, while credentials, and `compress` settings of the node that receives the retry apply. If nodes write to different indices, a retried document can land in an index set for another node. If nodes use different ingest pipelines, a retried document can be processed by another node's pipeline.
 - In v5.1.0 and v5.1.1, documents that fail in a partially successful `_bulk` response are lost instead of retried (see [Bulk retries](#bulk-retries)).
 
 The following example sends records to two clusters. Each node writes to its own index, and the second node uses its own credentials.
@@ -319,13 +315,13 @@ becomes
 {"cpu0_p_cpu"=>17.000000}
 ```
 
-## Use Fluent Bit ElasticSearch plugin with other services
+## Use Fluent Bit Elasticsearch plugin with other services
 
-Connect to Amazon OpenSearch or Elastic Cloud with the ElasticSearch plugin.
+Connect to Amazon OpenSearch or Elastic Cloud with the Elasticsearch plugin.
 
 ### Amazon OpenSearch Service
 
-The Amazon OpenSearch Service adds an extra security layer where HTTP requests must be signed with AWS Sigv4. Fluent Bit v1.5 introduced full support for Amazon OpenSearch Service with IAM Authentication.
+The Amazon OpenSearch Service adds an extra security layer where HTTP requests must be signed with AWS SigV4. Fluent Bit v1.5 introduced full support for Amazon OpenSearch Service with IAM Authentication.
 
 See [details](../../administration/aws-credentials.md) on how AWS credentials are fetched.
 
@@ -368,7 +364,7 @@ pipeline:
 {% endtab %}
 {% endtabs %}
 
-Be aware that the `Port` is set to `443`, `tls` is enabled, and `AWS_Region` is set.
+Be aware that the `Port` is set to `443`, TLS is enabled, and `AWS_Region` is set.
 
 ### Use Fluent Bit with Elastic Cloud
 
@@ -421,7 +417,7 @@ Without this you will see errors like:
 
 ## Troubleshooting
 
-Use the following information to help resolve errors using the ElasticSearch plugin.
+Use the following information to help resolve errors using the Elasticsearch plugin.
 
 ### Using multiple types in a single index
 
